@@ -2,6 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e16">
 <title>STARS</title>
 <style>
   :root {
@@ -26,11 +28,16 @@
   }
   * { box-sizing: border-box; }
   html, body { transition: background .3s ease, color .3s ease; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     font-family: system-ui, -apple-system, sans-serif;
-    max-width: 760px; margin: 0 auto; padding: 1rem;
+    max-width: 760px; margin: 0 auto;
+    padding: 1rem;
+    padding-top: calc(1rem + env(safe-area-inset-top));
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
     background: var(--bg); color: var(--text);
     animation: fadeIn .35s ease;
+    min-height: 100dvh;
   }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   a { color: var(--accent); text-decoration: none; transition: opacity .2s; }
@@ -39,12 +46,15 @@
     background: var(--card); border-radius: 14px; padding: 1rem; margin: .75rem 0;
     transition: background .3s ease, transform .2s ease, box-shadow .2s ease;
   }
-  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  @media (hover: hover) {
+    .card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  }
   .muted { color: var(--muted); font-size: .85rem; }
   input, textarea, button {
-    font: inherit; padding: .55rem .75rem; border-radius: 10px;
+    font: inherit; padding: .6rem .8rem; border-radius: 10px;
     border: 1px solid var(--border); background: var(--card); color: var(--text);
     transition: background .2s ease, border-color .2s ease, transform .15s ease;
+    max-width: 100%;
   }
   input:focus, textarea:focus { outline: none; border-color: var(--accent); }
   button { cursor: pointer; background: var(--accent); color: #fff; border: none; }
@@ -52,15 +62,31 @@
   button:active:not(:disabled) { transform: translateY(0); }
   button:disabled { opacity: .45; cursor: not-allowed; }
   .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
-  nav { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+  nav {
+    display: flex; gap: .75rem; align-items: center; margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
   .theme-btn { background: transparent; color: var(--text); border: 1px solid var(--border); padding: .35rem .6rem; }
-  .bubble { padding: .5rem .75rem; border-radius: 14px; margin: .35rem 0; max-width: 80%; word-wrap: break-word; }
+  .bubble { padding: .5rem .75rem; border-radius: 14px; margin: .35rem 0; max-width: 85%; word-wrap: break-word; }
   .bubble.me { margin-left: auto; background: var(--msg-me); color: #fff; }
   .bubble.other { background: var(--msg); }
   .rarity-common { color: var(--muted); }
   .rarity-rare { color: #4aa3ff; }
   .rarity-epic { color: #b36bff; }
   .rarity-legendary { color: #ffb545; }
+
+  /* Мобильная адаптация */
+  @media (max-width: 640px) {
+    body { padding: .75rem; padding-top: calc(.75rem + env(safe-area-inset-top)); }
+    nav { gap: .5rem; font-size: .9rem; }
+    nav a { white-space: nowrap; }
+    .card { padding: .85rem; border-radius: 12px; }
+    input, textarea, button { font-size: 16px; } /* чтобы iOS не зумил при фокусе */
+    textarea { width: 100% !important; }
+    .row > form { flex: 1 1 auto; }
+    .row > form button { width: 100%; }
+    h2 { font-size: 1.2rem; }
+  }
 </style>
 </head>
 <body>
