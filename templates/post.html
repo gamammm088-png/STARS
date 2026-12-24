@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="row">
+    <a href="{{ url_for('profile', username=post.username) }}"><strong>@{{ post.username }}</strong></a>
+    {% if post.display_name %}<span class="muted">· {{ post.display_name }}</span>{% endif %}
+    <span class="muted">{{ post.created_at|fmt_time }}</span>
+  </div>
+  <p>{{ post.content }}</p>
+  <form method="post" action="{{ url_for('toggle_like', post_id=post.id) }}">
+    <button type="submit">{{ '❤️' if post.liked else '🤍' }} {{ post.likes_count }}</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Комментарии</h3>
+  {% for c in comments %}
+    <p><a href="{{ url_for('profile', username=c.username) }}"><strong>@{{ c.username }}</strong></a>
+       <span class="muted">{{ c.created_at|fmt_time }}</span><br>{{ c.content }}</p>
+  {% else %}
+    <p class="muted">Комментариев нет.</p>
+  {% endfor %}
+  <form method="post">
+    <textarea name="content" rows="2" maxlength="500" placeholder="Написать комментарий..." style="width:100%"></textarea>
+    <button type="submit">Отправить</button>
+  </form>
+</div>
+{% endblock %}

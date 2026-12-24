@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>@{{ user.username }}
+    {% if user.display_name %}<span class="muted">· {{ user.display_name }}</span>{% endif %}
+    {% if user.is_admin %}<span class="muted">· админ</span>{% endif %}
+  </h2>
+  <p class="muted">Подписчиков: {{ followers }} · Подписок: {{ following }} · Баланс: {{ user.stars_balance }} ⭐</p>
+  {% if me and me.id != user.id %}
+  <div class="row">
+    <form method="post" action="{{ url_for('toggle_follow', username=user.username) }}">
+      <button type="submit">{{ 'Отписаться' if is_following else 'Подписаться' }}</button>
+    </form>
+    <a href="{{ url_for('chat_with', username=user.username) }}"><button type="button">Написать</button></a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>🎁 Подарки</h3>
+  {% if gifts %}
+    {% for g in gifts %}
+      <div class="row">
+        <span style="font-size:1.5rem">{{ g.emoji }}</span>
+        <span>{{ g.name }}</span>
+        {% if g.serial_no and g.max_supply %}
+          <span class="muted rarity-{{ g.rarity }}">#{{ g.serial_no }}/{{ g.max_supply }}</span>
+        {% else %}
+          <span class="muted rarity-{{ g.rarity }}">{{ g.rarity }}</span>
+        {% endif %}
+        <span class="muted">{{ g.price }} ⭐</span>
+        {% if g.from_username %}<span class="muted">от @{{ g.from_username }}</span>{% endif %}
+        <span class="muted">{{ g.created_at|fmt_time }}</span>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">Подарков нет.</p>
+  {% endif %}
+  {% if me and me.id != user.id %}
+  <p class="muted">Подарить:</p>
+  <div class="row">
+    {% for g in gift_catalog %}
+      {% set left = g.max_supply - g.sold if g.max_supply else 1 %}
+      {% if left > 0 %}
+      <form method="post" action="{{ url_for('send_gift', username=user.username, gift_id=g.id) }}">
+        <button type="submit" title="{{ g.name }} — {{ g.price }} ⭐{% if g.max_supply %} ({{ g.sold }}/{{ g.max_supply }}){% endif %}">
+          {{ g.emoji }} {{ g.price }}⭐{% if g.max_supply %} · {{ g.sold }}/{{ g.max_supply }}{% endif %}
+        </button>
+      </form>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+{% for p in posts %}
+  <div class="card">
+    <span class="muted">{{ p.created_at|fmt_time }}</span>
+    <p>{{ p.content }}</p>
+    <div class="row">
+      <form method="post" action="{{ url_for('toggle_like', post_id=p.id) }}">
+        <button type="submit">{{ '❤️' if p.liked else '🤍' }} {{ p.likes_count }}</button>
+      </form>
+      <a href="{{ url_for('post_detail', post_id=p.id) }}">💬 {{ p.comments_count }}</a>
+    </div>
+  </div>
+{% else %}
+  <p class="muted">Постов пока нет.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>🛍 Магазин подарков</h2>
+  <p class="muted">Баланс: <strong>{{ me.stars_balance }} ⭐</strong></p>
+</div>
+{% for g in gifts %}
+  {% set left = g.max_supply - g.sold if g.max_supply else 0 %}
+  <div class="card row">
+    <span style="font-size:2rem">{{ g.emoji }}</span>
+    <div style="flex:1">
+      <strong>{{ g.name }}</strong>
+      <span class="muted rarity-{{ g.rarity }}">· {{ g.rarity }}</span>
+      {% if g.max_supply %}
+        <span class="muted">· {{ g.sold }}/{{ g.max_supply }}</span>
+      {% endif %}
+      <br>
+      <span class="muted">{{ g.price }} ⭐</span>
+    </div>
+    {% if g.max_supply and g.sold >= g.max_supply %}
+      <span class="muted">распродано</span>
+    {% else %}
+      <form method="post" action="{{ url_for('buy_gift', gift_id=g.id) }}">
+        <button type="submit" {% if me.stars_balance < g.price %}disabled{% endif %}>Купить</button>
+      </form>
+    {% endif %}
+    {% if owned_map.get(g.id) %}<span class="muted">×{{ owned_map[g.id] }}</span>{% endif %}
+  </div>
+{% endfor %}
+{% endblock %}

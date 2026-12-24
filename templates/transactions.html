@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>История операций</h2>
+  <p class="muted">Баланс: <strong>{{ me.stars_balance }} ⭐</strong></p>
+</div>
+<div class="card">
+  {% for t in rows %}
+    <div class="row">
+      <span class="muted">{{ t.created_at|fmt_time }}</span>
+      <strong>{{ '+' if t.amount > 0 else '' }}{{ t.amount }} ⭐</strong>
+      <span>{{ t.reason }}</span>
+    </div>
+  {% else %}
+    <p class="muted">Операций нет.</p>
+  {% endfor %}
+</div>
+{% endblock %}

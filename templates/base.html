@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>STARS</title>
+<style>
+  :root {
+    --bg: #0e0e16;
+    --card: #1a1a28;
+    --text: #eaeaf2;
+    --muted: #8a8aa0;
+    --accent: #4a6cff;
+    --border: #2c2c40;
+    --msg: #232a52;
+    --msg-me: #3a5bff;
+  }
+  html[data-theme="light"] {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1a1a28;
+    --muted: #6b6b80;
+    --accent: #4a6cff;
+    --border: #d6d9e6;
+    --msg: #dfe6ff;
+    --msg-me: #4a6cff;
+  }
+  * { box-sizing: border-box; }
+  html, body { transition: background .3s ease, color .3s ease; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    max-width: 760px; margin: 0 auto; padding: 1rem;
+    background: var(--bg); color: var(--text);
+    animation: fadeIn .35s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  a { color: var(--accent); text-decoration: none; transition: opacity .2s; }
+  a:hover { opacity: .75; }
+  .card {
+    background: var(--card); border-radius: 14px; padding: 1rem; margin: .75rem 0;
+    transition: background .3s ease, transform .2s ease, box-shadow .2s ease;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .muted { color: var(--muted); font-size: .85rem; }
+  input, textarea, button {
+    font: inherit; padding: .55rem .75rem; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    transition: background .2s ease, border-color .2s ease, transform .15s ease;
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  button { cursor: pointer; background: var(--accent); color: #fff; border: none; }
+  button:hover:not(:disabled) { transform: translateY(-1px); }
+  button:active:not(:disabled) { transform: translateY(0); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  nav { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+  .theme-btn { background: transparent; color: var(--text); border: 1px solid var(--border); padding: .35rem .6rem; }
+  .bubble { padding: .5rem .75rem; border-radius: 14px; margin: .35rem 0; max-width: 80%; word-wrap: break-word; }
+  .bubble.me { margin-left: auto; background: var(--msg-me); color: #fff; }
+  .bubble.other { background: var(--msg); }
+  .rarity-common { color: var(--muted); }
+  .rarity-rare { color: #4aa3ff; }
+  .rarity-epic { color: #b36bff; }
+  .rarity-legendary { color: #ffb545; }
+</style>
+</head>
+<body>
+<nav>
+  <strong>⭐ STARS</strong>
+  {% if me %}
+    <a href="{{ url_for('feed') }}">Лента</a>
+    <a href="{{ url_for('shop') }}">Магазин</a>
+    <a href="{{ url_for('chat_list') }}">Чаты</a>
+    <a href="{{ url_for('chat_with', username='swill') }}">🤖 SWILL</a>
+    <a href="{{ url_for('transactions') }}">История</a>
+    {% if me.is_admin %}<a href="{{ url_for('admin_panel') }}">Админ</a>{% endif %}
+    <a href="{{ url_for('profile', username=me.username) }}">@{{ me.username }}</a>
+    <span class="muted">{{ me.stars_balance }} ⭐</span>
+    <a href="{{ url_for('logout') }}">Выйти</a>
+  {% else %}
+    <a href="{{ url_for('login') }}">Вход</a>
+    <a href="{{ url_for('register') }}">Регистрация</a>
+  {% endif %}
+  <button class="theme-btn" onclick="toggleTheme()" title="Тема">🌓</button>
+</nav>
+{% with msgs = get_flashed_messages() %}
+  {% if msgs %}<div class="card">{% for m in msgs %}<div>{{ m }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+{% block content %}{% endblock %}
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const cur = html.getAttribute('data-theme') || 'dark';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('stars_theme', next);
+  }
+  (function () {
+    const saved = localStorage.getItem('stars_theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  })();
+</script>
+</body>
+</html>

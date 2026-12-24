@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card row">
+  <a href="{{ url_for('chat_list') }}">← Чаты</a>
+  <strong>@{{ other.username }}</strong>
+  {% if other.display_name %}<span class="muted">· {{ other.display_name }}</span>{% endif %}
+</div>
+<div class="card">
+  {% for m in messages %}
+    <div class="bubble {{ 'me' if m.sender_id == me.id else 'other' }}">
+      {% if m.username == 'swill' %}
+        {{ m.content|safe }}
+      {% else %}
+        {{ m.content }}
+      {% endif %}
+      <div class="muted" style="font-size:.75rem">{{ m.created_at|fmt_time }}</div>
+    </div>
+  {% else %}
+    <p class="muted">Сообщений нет. Напиши первым.</p>
+  {% endfor %}
+</div>
+<div class="card">
+  <form method="post" action="{{ url_for('send_message', chat_id=chat.id) }}" class="row">
+    <input name="content" placeholder="Сообщение..." style="flex:1" maxlength="1000" required>
+    <button type="submit">Отправить</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>🛡 Панель создателя</h2>
+  <p class="muted">Выдавай и списывай звёзды вручную.</p>
+  <form method="post" action="{{ url_for('admin_give') }}" class="row">
+    <input name="username" placeholder="username" required>
+    <input name="amount" type="number" placeholder="например 500 или -100" required>
+    <button type="submit">Выдать</button>
+  </form>
+</div>
+{% for u in users %}
+  <div class="card row">
+    <div style="flex:1">
+      <strong>@{{ u.username }}</strong>
+      {% if u.display_name %}<span class="muted">· {{ u.display_name }}</span>{% endif %}
+      {% if u.is_admin %}<span class="muted">· админ</span>{% endif %}
+    </div>
+    <span class="muted">{{ u.stars_balance }} ⭐</span>
+    <span class="muted">{{ u.created_at|fmt_time }}</span>
+  </div>
+{% endfor %}
+{% endblock %}
