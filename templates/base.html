@@ -60,4 +60,75 @@
   input:focus, textarea:focus { outline: none; border-color: var(--accent); }
   button { cursor: pointer; background: var(--accent); color: #fff; border: none; }
   button:hover:not(:disabled) { transform: translateY(-1px); }
-  button:active:
+  button:active:not(:disabled) { transform: translateY(0); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  nav {
+    display: flex; gap: .75rem; align-items: center; margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .theme-btn { background: transparent; color: var(--text); border: 1px solid var(--border); padding: .35rem .6rem; }
+  .bubble { padding: .5rem .75rem; border-radius: 14px; margin: .35rem 0; max-width: 85%; word-wrap: break-word; }
+  .bubble.me { margin-left: auto; background: var(--msg-me); color: #fff; }
+  .bubble.other { background: var(--msg); }
+  .rarity-common { color: var(--muted); }
+  .rarity-rare { color: #4aa3ff; }
+  .rarity-epic { color: #b36bff; }
+  .rarity-legendary { color: #ffb545; }
+
+  @media (max-width: 640px) {
+    body { padding: .75rem; padding-top: calc(.75rem + env(safe-area-inset-top)); }
+    nav { gap: .5rem; font-size: .9rem; }
+    nav a { white-space: nowrap; }
+    .card { padding: .85rem; border-radius: 12px; }
+    input, textarea, button { font-size: 16px; }
+    textarea { width: 100% !important; }
+    .row > form { flex: 1 1 auto; }
+    .row > form button { width: 100%; }
+    h2 { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <strong>⭐ STARS</strong>
+  {% if me %}
+    <a href="{{ url_for('feed') }}">Лента</a>
+    <a href="{{ url_for('shop') }}">Магазин</a>
+    <a href="{{ url_for('chat_list') }}">Чаты</a>
+    <a href="{{ url_for('chat_with', username='swill') }}">🤖 SWILL</a>
+    <a href="{{ url_for('transactions') }}">История</a>
+    {% if me.is_admin %}<a href="{{ url_for('admin_panel') }}">Админ</a>{% endif %}
+    <a href="{{ url_for('profile', username=me.username) }}">@{{ me.username }}</a>
+    <span class="muted">{{ me.stars_balance }} ⭐</span>
+    <a href="{{ url_for('logout') }}">Выйти</a>
+  {% else %}
+    <a href="{{ url_for('login') }}">Вход</a>
+    <a href="{{ url_for('register') }}">Регистрация</a>
+  {% endif %}
+  <button class="theme-btn" onclick="toggleTheme()" title="Тема">🌓</button>
+</nav>
+{% with msgs = get_flashed_messages() %}
+  {% if msgs %}<div class="card">{% for m in msgs %}<div>{{ m }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+{% block content %}{% endblock %}
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const cur = html.getAttribute('data-theme') || 'dark';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('stars_theme', next);
+  }
+  (function () {
+    const saved = localStorage.getItem('stars_theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  })();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
