@@ -676,7 +676,21 @@ def admin_give():
     return redirect(url_for("admin_panel"))
 
 
-# на хостинге gunicorn импортирует app — базу надо создать сразу
+# ---------- PWA ----------
+
+@app.route("/manifest.json")
+def manifest():
+    return app.send_static_file("manifest.json")
+
+
+@app.route("/sw.js")
+def service_worker():
+    resp = app.send_static_file("sw.js")
+    resp.headers["Content-Type"] = "application/javascript"
+    resp.headers["Service-Worker-Allowed"] = "/"
+    return resp
+
+
 try:
     init_db()
 except Exception as e:
