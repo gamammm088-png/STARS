@@ -11,11 +11,12 @@ def resource_path(rel):
     return os.path.join(base, rel)
 
 
-APP_DIR = os.path.dirname(os.path.abspath(sys.argv[0]))
-DB_PATH = os.path.join(APP_DIR, "stars.db")
+_DATA_DIR = os.environ.get("RAILWAY_VOLUME_MOUNT_PATH", os.path.dirname(os.path.abspath(__file__)))
+os.makedirs(_DATA_DIR, exist_ok=True)
+DB_PATH = os.path.join(_DATA_DIR, "stars.db")
 
 app = Flask(__name__, template_folder=resource_path("templates"))
-app.secret_key = os.urandom(32)
+app.secret_key = os.environ.get("SECRET_KEY", "stars-secret-key-change-me")
 
 ADMIN_USERNAME = "roma"
 ADMIN_PASSWORD = "3322ROMAS@@!R22"
@@ -675,6 +676,14 @@ def admin_give():
     return redirect(url_for("admin_panel"))
 
 
+# на хостинге gunicorn импортирует app — базу надо создать сразу
+try:
+    init_db()
+except Exception as e:
+    print("init_db error:", e)
+
+
 if __name__ == "__main__":
     init_db()
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(debug=False, host="0.0.0.0", port=port)
