@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>🔍 Поиск</h2>
+  <form method="get" action="{{ url_for('search') }}" class="row" style="gap:8px;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Юзернейм, имя или текст поста..."
+           style="flex:1;padding:10px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+    <button class="btn" type="submit">Найти</button>
+  </form>
+</div>
+
+{% if q %}
+  <div class="card">
+    <h3>👤 Люди</h3>
+    {% if users %}
+      {% for u in users %}
+        <a class="contact-item" href="{{ url_for('profile', username=u.username) }}"
+           style="text-decoration:none;color:inherit;">
+          <div class="avatar sm">
+            {% if u.avatar_data %}
+              <img src="{{ u.avatar_data }}" alt="avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">
+            {% else %}
+              {{ u.avatar_emoji or (u.username[0]|upper) }}
+            {% endif %}
+          </div>
+          <div style="flex:1">
+            <div class="contact-name">{{ u.display_name or u.username }}</div>
+            <div class="contact-sub">@{{ u.username }}{% if u.bio %} · {{ u.bio }}{% endif %}</div>
+          </div>
+          <span class="muted">→</span>
+        </a>
+      {% endfor %}
+    {% else %}
+      <p class="muted">Люди не найдены.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>📝 Посты</h3>
+    {% if posts %}
+      {% for p in posts %}
+        <div style="border-bottom:1px solid var(--border);padding:10px 0;">
+          <span class="muted">{{ p.created_at|fmt_time }} · @{{ p.username }}</span>
+          <p>{{ p.content }}</p>
+          <a class="btn ghost small" href="{{ url_for('post_detail', post_id=p.id) }}">Открыть</a>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="muted">Посты не найдены.</p>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="card">
+    <p class="muted">Введи запрос — имя, @юзернейм или слово из поста.</p>
+  </div>
+{% endif %}
+{% endblock %}
