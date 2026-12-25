@@ -20,8 +20,12 @@
   {% for m in messages %}
     {% if m.gift_id %}
       <div class="bubble gift-bubble {{ 'me' if m.sender_id == me.id else 'other' }}">
-        <div class="gift-anim" style="background: {{ BG_STYLES.get(m.gift_bg, BG_STYLES['black']) }};">
-          <div class="gift-float">{{ m.gift_emoji }}</div>
+        <div class="gift-anim"
+             style="background: {{ BG_PATTERNS.get(m.gift_bg, '') }}, {{ BG_STYLES.get(m.gift_bg, BG_STYLES['black']) }};">
+          {% if m.gift_code in LIMITED_CODES %}
+            <div class="snow-bg"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          {% endif %}
+          <span class="gift-svg">{{ GIFT_SVGS.get(m.gift_code, m.gift_emoji)|safe }}</span>
           <div class="gift-sparkle">✨</div>
         </div>
         <div><strong>{{ m.gift_name }}</strong></div>
