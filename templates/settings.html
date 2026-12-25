@@ -9,8 +9,8 @@
        <input name="display_name" value="{{ me.display_name }}"></p>
     <p><label>О себе</label>
        <textarea name="bio" rows="2">{{ me.bio }}</textarea></p>
-    <p><label>Телефон (любой)</label>
-       <input name="phone" value="{{ me.phone }}"></p>
+    <p><label>Телефон (изменить нельзя)</label>
+       <input value="{{ me.phone }}" readonly style="opacity:.6;cursor:not-allowed;"></p>
     <p><label>День рождения</label>
        <input name="birth_date" value="{{ me.birth_date }}" placeholder="18 дек."></p>
     <p><label>Часы работы</label>
