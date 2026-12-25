@@ -6,7 +6,11 @@
 </div>
 {% for g in gifts %}
   <div class="card row">
-    <span style="font-size:2rem">{{ g.emoji }}</span>
+    <div class="gift-card" style="width:90px;flex-shrink:0;background: {{ BG_STYLES.get(g.bg_style, BG_STYLES['black']) }};"
+         onclick="openGift('{{ g.emoji }}','{{ g.name }}','{{ g.model }}','{{ g.pattern }}','{{ g.bg_style }}','{{ g.max_supply }}','{{ g.sold }}','{{ g.description|e }}')">
+      <div class="gift-emoji">{{ g.emoji }}</div>
+      <div class="gift-name">{{ g.name }}</div>
+    </div>
     <div style="flex:1">
       <strong>{{ g.name }}</strong>
       <span class="muted rarity-{{ g.rarity }}">· {{ g.rarity }}</span>
@@ -25,4 +29,35 @@
     {% if owned_map.get(g.id) %}<span class="muted">×{{ owned_map[g.id] }}</span>{% endif %}
   </div>
 {% endfor %}
+
+<div id="giftModal" class="modal" onclick="if(event.target===this)closeGift()">
+  <div class="modal-card">
+    <div id="giftPreview" class="gift-preview">
+      <div id="giftBig" class="gift-big"></div>
+    </div>
+    <h2 id="giftTitle"></h2>
+    <p id="giftDesc" class="muted"></p>
+    <div class="gift-meta">
+      <div><span>Модель</span><strong id="giftModel"></strong></div>
+      <div><span>Узор</span><strong id="giftPattern"></strong></div>
+      <div><span>Фон</span><strong id="giftBg"></strong></div>
+      <div><span>Тираж</span><strong id="giftSupply"></strong></div>
+    </div>
+    <button class="btn block" onclick="closeGift()">ОК</button>
+  </div>
+</div>
+<script>
+function openGift(emoji, name, model, pattern, bg, supply, sold, desc) {
+  document.getElementById('giftBig').textContent = emoji;
+  document.getElementById('giftTitle').textContent = name + (supply ? ` (${sold}/${supply})` : '');
+  document.getElementById('giftDesc').textContent = desc || '—';
+  document.getElementById('giftModel').textContent = model || '—';
+  document.getElementById('giftPattern').textContent = pattern || '—';
+  const map = {black:'Черный',red:'Красный',green:'Лес',pink:'Розовый',purple:'Фиолетовый',blue:'Синий',gold:'Золото',silver:'Серебро',brown:'Дерево',yellow:'Жёлтый',orange:'Апельсин',cyan:'Циан'};
+  document.getElementById('giftBg').textContent = map[bg] || bg || '—';
+  document.getElementById('giftSupply').textContent = supply ? `${sold}/${supply}` : '∞';
+  document.getElementById('giftModal').style.display = 'flex';
+}
+function closeGift() { document.getElementById('giftModal').style.display = 'none'; }
+</script>
 {% endblock %}
