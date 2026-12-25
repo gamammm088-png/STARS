@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
 {% set bg = BG_STYLES.get(user.bg_theme, BG_STYLES['green']) %}
-<div class="tg-profile" style="background: {{ bg }};">
+{% set pattern = BG_PATTERNS.get(user.bg_theme, '') %}
+<div class="tg-profile" style="background: {{ pattern }}, {{ bg }};">
   <div class="tg-profile-top">
     <a href="{{ url_for('contacts') }}" class="tg-back">←</a>
     <span>⋮</span>
@@ -17,7 +18,9 @@
     {% if floating %}
     <div class="floating-gifts">
       {% for g in floating %}
-        <span class="floating-gift g{{ loop.index }}" title="{{ g.name }}">{{ g.emoji }}</span>
+        <span class="floating-gift g{{ loop.index }}" title="{{ g.name }}">
+          {{ GIFT_SVGS.get(g.code, '')|safe }}
+        </span>
       {% endfor %}
     </div>
     {% endif %}
@@ -88,13 +91,14 @@
       {% set left = g.max_supply - g.sold if g.max_supply else 1 %}
       {% if left > 0 %}
       <form method="post" action="{{ url_for('send_gift', username=user.username, gift_id=g.id) }}" style="margin:0;">
-        <button type="submit" class="gift-card" style="width:100%;background: {{ BG_STYLES.get(g.bg_style, BG_STYLES['black']) }};border:none;"
+        <button type="submit" class="gift-card"
+                style="width:100%;border:none;background: {{ BG_PATTERNS.get(g.bg_style, '') }}, {{ BG_STYLES.get(g.bg_style, BG_STYLES['black']) }};"
                 {% if me.stars_balance < g.price %}disabled{% endif %}
                 title="{{ g.name }} — {{ g.price }} ⭐">
-          <div class="gift-emoji">{{ g.emoji }}</div>
+          <span class="gift-svg">{{ GIFT_SVGS.get(g.code, '')|safe }}</span>
           <div class="gift-name">{{ g.name }}</div>
-          <div class="muted" style="color:#fff;opacity:.85;">{{ g.price }} ⭐</div>
-          {% if g.max_supply %}<div class="muted" style="color:#fff;opacity:.7;">{{ g.sold }}/{{ g.max_supply }}</div>{% endif %}
+          <div class="gift-sub">{{ g.price }} ⭐</div>
+          {% if g.max_supply %}<div class="gift-sub">{{ g.sold }}/{{ g.max_supply }}</div>{% endif %}
         </button>
       </form>
       {% endif %}
@@ -107,11 +111,12 @@
   {% if gifts %}
     <div class="gift-grid">
       {% for g in gifts %}
-        <div class="gift-card" style="background: {{ BG_STYLES.get(g.bg_style, BG_STYLES['black']) }};"
-             onclick="openGift('{{ g.emoji }}','{{ g.name }}','{{ g.model }}','{{ g.pattern }}','{{ g.bg_style }}','{{ g.max_supply }}','{{ g.serial_no }}','{{ g.description|e }}')">
-          <div class="gift-emoji">{{ g.emoji }}</div>
+        <div class="gift-card"
+             style="background: {{ BG_PATTERNS.get(g.bg_style, '') }}, {{ BG_STYLES.get(g.bg_style, BG_STYLES['black']) }};"
+             onclick="openGift('{{ GIFT_SVGS.get(g.code, '')|e }}','{{ g.name }}','{{ g.model }}','{{ g.pattern }}','{{ g.bg_style }}','{{ g.max_supply }}','{{ g.serial_no }}','{{ g.description|e }}')">
+          <span class="gift-svg">{{ GIFT_SVGS.get(g.code, '')|safe }}</span>
           <div class="gift-name">{{ g.name }}</div>
-          {% if g.serial_no and g.max_supply %}<div class="muted" style="color:#fff;opacity:.8;">#{{ g.serial_no }}/{{ g.max_supply }}</div>{% endif %}
+          {% if g.serial_no and g.max_supply %}<div class="gift-sub">#{{ g.serial_no }}/{{ g.max_supply }}</div>{% endif %}
         </div>
       {% endfor %}
     </div>
@@ -154,8 +159,8 @@
 </div>
 <div id="toast" style="position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:#2ea6ff;color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:all .3s ease;z-index:999;"></div>
 <script>
-function openGift(emoji, name, model, pattern, bg, supply, serial, desc) {
-  document.getElementById('giftBig').textContent = emoji;
+function openGift(svg, name, model, pattern, bg, supply, serial, desc) {
+  document.getElementById('giftBig').innerHTML = svg;
   document.getElementById('giftTitle').textContent = name + (serial && supply ? ` #${serial}/${supply}` : '');
   document.getElementById('giftDesc').textContent = desc || '—';
   document.getElementById('giftModel').textContent = model || '—';
