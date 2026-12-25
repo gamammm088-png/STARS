@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>👥 Контакты</h2>
+  <form method="get" action="{{ url_for('search') }}" class="row" style="margin-top:10px;">
+    <input type="search" name="q" placeholder="Найти @username…" style="flex:1">
+    <button class="btn">Найти</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Подписки ({{ following|length }})</h3>
+  {% for u in following %}
+    <div class="contact-item">
+      <div class="avatar sm">{{ u.avatar_emoji or (u.username[0]|upper) }}</div>
+      <div style="flex:1">
+        <div class="contact-name">@{{ u.username }}</div>
+        <div class="contact-sub">{{ u.display_name or u.last_seen|last_seen }}</div>
+      </div>
+      <a class="btn small" href="{{ url_for('chat_with', username=u.username) }}">Чат</a>
+      <a class="btn ghost small" href="{{ url_for('profile', username=u.username) }}">👤</a>
+    </div>
+  {% else %}
+    <p class="muted">Пока ни на кого не подписан.</p>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h3>Подписчики ({{ followers|length }})</h3>
+  {% for u in followers %}
+    <div class="contact-item">
+      <div class="avatar sm">{{ u.avatar_emoji or (u.username[0]|upper) }}</div>
+      <div style="flex:1">
+        <div class="contact-name">@{{ u.username }}</div>
+        <div class="contact-sub">{{ u.display_name or u.last_seen|last_seen }}</div>
+      </div>
+      <a class="btn small" href="{{ url_for('chat_with', username=u.username) }}">Чат</a>
+      <a class="btn ghost small" href="{{ url_for('profile', username=u.username) }}">👤</a>
+    </div>
+  {% else %}
+    <p class="muted">Подписчиков пока нет.</p>
+  {% endfor %}
+</div>
+{% endblock %}
