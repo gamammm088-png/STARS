@@ -10,7 +10,6 @@
   {% if user.is_admin %}<div class="tg-badge">Creator #{{ user.id }}</div>{% endif %}
   <h1 class="tg-name">{{ user.display_name or user.username }}</h1>
   <div class="tg-status">🛡️ {{ user.last_seen|last_seen }}</div>
-
   <div class="tg-actions">
     <a class="tg-action" href="{{ url_for('chat_with', username=user.username) }}">
       <span>💬</span>Чат</a>
@@ -21,7 +20,6 @@
     <button class="tg-action" onclick="scrollToGifts()">
       <span>🎁</span>Подарок</button>
   </div>
-
   <div class="tg-card">
     <div><strong>{{ user.display_name or user.username }}</strong></div>
     <div class="tg-label">Телефон</div>
@@ -35,7 +33,6 @@
     <div class="tg-label">Часы работы</div>
     <div>{{ user.work_hours or "—" }}</div>
   </div>
-
   {% if me and me.id == user.id %}
     <a class="tg-btn" href="{{ url_for('settings') }}">✏️ Изменить</a>
   {% elif me %}
@@ -47,12 +44,10 @@
     </div>
   {% endif %}
 </div>
-
 <div class="tabs">
   <a class="active" href="#posts">Публикации</a>
   <a href="#gifts">Подарки</a>
 </div>
-
 {% if me and me.id != user.id %}
 <div class="card" id="giftCatalog">
   <h3>🎁 Подарить</h3>
@@ -76,7 +71,6 @@
   </div>
 </div>
 {% endif %}
-
 <div id="gifts" class="card">
   <h3>🎁 Подарки</h3>
   {% if gifts %}
@@ -94,7 +88,6 @@
     <p class="muted">Подарков нет.</p>
   {% endif %}
 </div>
-
 <div id="posts" class="card">
   <h3>Публикации</h3>
   {% for p in posts %}
@@ -112,7 +105,6 @@
     <p class="muted">Постов пока нет.</p>
   {% endfor %}
 </div>
-
 <div id="giftModal" class="modal" onclick="if(event.target===this)closeGift()">
   <div class="modal-card">
     <div id="giftPreview" class="gift-preview">
@@ -129,9 +121,7 @@
     <button class="btn block" onclick="closeGift()">ОК</button>
   </div>
 </div>
-
 <div id="toast" style="position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:#2ea6ff;color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:all .3s ease;z-index:999;"></div>
-
 <script>
 function openGift(emoji, name, model, pattern, bg, supply, serial, desc) {
   document.getElementById('giftBig').textContent = emoji;
@@ -146,7 +136,7 @@ function openGift(emoji, name, model, pattern, bg, supply, serial, desc) {
 }
 function closeGift() { document.getElementById('giftModal').style.display = 'none'; }
 function scrollToGifts() {
-  const el = document.getElementById('gifts');
+  const el = document.getElementById('giftCatalog') || document.getElementById('gifts');
   if (el) el.scrollIntoView({behavior:'smooth'});
 }
 function showToast(msg) {
