@@ -24,8 +24,6 @@ BOT_USERNAME = "swill"
 BOT_PASSWORD = "swill_bot_no_login_000"
 
 
-# ---------- База ----------
-
 def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(DB_PATH)
@@ -48,9 +46,15 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT NOT NULL,
     display_name TEXT DEFAULT '',
     bio TEXT DEFAULT '',
+    phone TEXT DEFAULT '',
+    birth_date TEXT DEFAULT '',
+    work_hours TEXT DEFAULT '',
     stars_balance INTEGER NOT NULL DEFAULT 0,
     is_admin INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL
+    bg_theme TEXT DEFAULT 'green',
+    avatar_emoji TEXT DEFAULT '',
+    created_at TEXT NOT NULL,
+    last_seen TEXT DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS posts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -82,6 +86,10 @@ CREATE TABLE IF NOT EXISTS gifts (
     emoji TEXT NOT NULL,
     price INTEGER NOT NULL,
     rarity TEXT NOT NULL DEFAULT 'common',
+    model TEXT DEFAULT '',
+    pattern TEXT DEFAULT '',
+    bg_style TEXT DEFAULT '',
+    description TEXT DEFAULT '',
     max_supply INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS user_gifts (
@@ -111,30 +119,46 @@ CREATE TABLE IF NOT EXISTS messages (
     chat_id INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
     sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     content TEXT NOT NULL,
+    gift_id INTEGER REFERENCES gifts(id),
     created_at TEXT NOT NULL
 );
 """
 
 GIFTS = [
-    ("heart",   "Сердечко",   "❤️", 15,  "common",   0),
-    ("duck",    "Утка",       "🦆", 25,  "common",   0),
-    ("rose",    "Роза",       "🌹", 35,  "common",   0),
-    ("bear",    "Мишка",      "🐻", 40,  "common",   0),
-    ("cake",    "Тортик",     "🎂", 50,  "common",   0),
-    ("tree",    "Ёлка",       "🎄", 60,  "rare",     0),
-    ("fire",    "Огонь",      "🔥", 80,  "rare",     0),
-    ("star",    "Звезда",     "⭐", 100, "rare",     0),
-    ("moon",    "Луна",       "🌙", 120, "rare",     0),
-    ("sun",     "Солнце",     "☀️", 140, "epic",     0),
-    ("crown",   "Корона",     "👑", 150, "epic",     0),
-    ("diamond", "Алмаз",      "💎", 500,  "epic",      111),
-    ("rocket",  "Ракета",     "🚀", 600,  "epic",      77),
-    ("trophy",  "Кубок",      "🏆", 800,  "legendary", 50),
-    ("ring",    "Кольцо",     "💍", 900,  "legendary", 33),
-    ("unicorn", "Единорог",   "🦄", 1200, "legendary", 11),
-    ("phoenix", "Феникс",     "🔥", 1500, "legendary", 5),
-    ("galaxy",  "Галактика",  "🌌", 2000, "legendary", 3),
+    ("heart",   "Сердечко",   "❤️", 15,   "common",    "Heart",   "Glow",    "red",    "Тёплое сердечко для близких", 0),
+    ("duck",    "Утка",       "🦆", 25,   "common",    "Duck",    "Stars",   "black",  "Резиновая утка-талисман", 0),
+    ("rose",    "Роза",       "🌹", 35,   "common",    "Rose",    "Neon",    "pink",   "Красная роза с неоновой подсветкой", 0),
+    ("bear",    "Мишка",      "🐻", 40,   "common",    "Bear",    "Honey",   "brown",  "Плюшевый мишка-друг", 0),
+    ("cake",    "Тортик",     "🎂", 50,   "common",    "Cake",    "Candle",  "yellow", "Праздничный торт со свечой", 0),
+    ("tree",    "Ёлка",       "🎄", 60,   "rare",      "Tree",    "Snow",    "green",  "Новогодняя ёлка с гирляндами", 0),
+    ("fire",    "Огонь",      "🔥", 80,   "rare",      "Flame",   "Sparks",  "red",    "Пламя с искрами", 0),
+    ("star",    "Звезда",     "⭐", 100,  "rare",      "Star",    "Prism",   "blue",   "Сияющая звезда", 0),
+    ("moon",    "Луна",       "🌙", 120,  "rare",      "Moon",    "Crater",  "purple", "Лунный серп с кратерами", 0),
+    ("sun",     "Солнце",     "☀️", 140,  "epic",      "Sun",     "Rays",    "orange", "Солнце с лучами", 0),
+    ("crown",   "Корона",     "👑", 150,  "epic",      "Crown",   "Royal",   "gold",   "Королевская корона", 0),
+    ("diamond", "Алмаз",      "💎", 500,  "epic",      "Diamond", "Prism",   "cyan",   "Огранённый алмаз", 111),
+    ("rocket",  "Ракета",     "🚀", 600,  "epic",      "Rocket",  "Flame",   "black",  "Космическая ракета", 77),
+    ("trophy",  "Кубок",      "🏆", 800,  "legendary", "Trophy",  "Gold",    "gold",   "Кубок победителя", 50),
+    ("ring",    "Кольцо",     "💍", 900,  "legendary", "Ring",    "Shine",   "silver", "Кольцо с бриллиантом", 33),
+    ("unicorn", "Единорог",   "🦄", 1200, "legendary", "Unicorn", "Rainbow", "pink",   "Волшебный единорог", 11),
+    ("phoenix", "Феникс",     "🔥", 1500, "legendary", "Phoenix", "Ember",   "red",    "Огненный феникс", 5),
+    ("galaxy",  "Галактика",  "🌌", 2000, "legendary", "Galaxy",  "Nebula",  "black",  "Целая галактика в подарок", 3),
 ]
+
+BG_STYLES = {
+    "black":  "linear-gradient(135deg, #0b0b0f, #1b1b25)",
+    "red":    "linear-gradient(135deg, #3a0a0a, #7a1111)",
+    "green":  "linear-gradient(135deg, #1f3d1f, #3f7a3f)",
+    "pink":   "linear-gradient(135deg, #3d102c, #8a1f5c)",
+    "purple": "linear-gradient(135deg, #1e103d, #4b1f8a)",
+    "blue":   "linear-gradient(135deg, #0a1a3a, #1f4a8a)",
+    "gold":   "linear-gradient(135deg, #3a2a05, #8a6a10)",
+    "silver": "linear-gradient(135deg, #22222a, #66667a)",
+    "brown":  "linear-gradient(135deg, #2a1a0a, #5a3a1a)",
+    "yellow": "linear-gradient(135deg, #3a3205, #8a7a10)",
+    "orange": "linear-gradient(135deg, #3a1f05, #8a4a10)",
+    "cyan":   "linear-gradient(135deg, #052a3a, #107a8a)",
+}
 
 
 def now():
@@ -143,44 +167,57 @@ def now():
 
 def init_db():
     conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
 
-    cols = [r[1] for r in conn.execute("PRAGMA table_info(user_gifts)").fetchall()]
-    if "serial_no" not in cols:
-        conn.execute("ALTER TABLE user_gifts ADD COLUMN serial_no INTEGER NOT NULL DEFAULT 0")
-    gcols = [r[1] for r in conn.execute("PRAGMA table_info(gifts)").fetchall()]
-    if "max_supply" not in gcols:
-        conn.execute("ALTER TABLE gifts ADD COLUMN max_supply INTEGER NOT NULL DEFAULT 0")
+    def add_col(table, col, ddl):
+        cols = [r[1] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()]
+        if col not in cols:
+            conn.execute(ddl)
 
-    for code, name, emoji, price, rarity, max_supply in GIFTS:
+    add_col("users", "bg_theme", "ALTER TABLE users ADD COLUMN bg_theme TEXT DEFAULT 'green'")
+    add_col("users", "avatar_emoji", "ALTER TABLE users ADD COLUMN avatar_emoji TEXT DEFAULT ''")
+    add_col("users", "phone", "ALTER TABLE users ADD COLUMN phone TEXT DEFAULT ''")
+    add_col("users", "birth_date", "ALTER TABLE users ADD COLUMN birth_date TEXT DEFAULT ''")
+    add_col("users", "work_hours", "ALTER TABLE users ADD COLUMN work_hours TEXT DEFAULT ''")
+    add_col("users", "last_seen", "ALTER TABLE users ADD COLUMN last_seen TEXT DEFAULT ''")
+    add_col("gifts", "model", "ALTER TABLE gifts ADD COLUMN model TEXT DEFAULT ''")
+    add_col("gifts", "pattern", "ALTER TABLE gifts ADD COLUMN pattern TEXT DEFAULT ''")
+    add_col("gifts", "bg_style", "ALTER TABLE gifts ADD COLUMN bg_style TEXT DEFAULT ''")
+    add_col("gifts", "description", "ALTER TABLE gifts ADD COLUMN description TEXT DEFAULT ''")
+    add_col("gifts", "max_supply", "ALTER TABLE gifts ADD COLUMN max_supply INTEGER NOT NULL DEFAULT 0")
+    add_col("user_gifts", "serial_no", "ALTER TABLE user_gifts ADD COLUMN serial_no INTEGER NOT NULL DEFAULT 0")
+    add_col("messages", "gift_id", "ALTER TABLE messages ADD COLUMN gift_id INTEGER")
+
+    for code, name, emoji, price, rarity, model, pattern, bg, desc, supply in GIFTS:
         row = conn.execute("SELECT id FROM gifts WHERE code = ?", (code,)).fetchone()
         if row:
             conn.execute(
-                "UPDATE gifts SET name=?, emoji=?, price=?, rarity=?, max_supply=? WHERE code=?",
-                (name, emoji, price, rarity, max_supply, code),
+                "UPDATE gifts SET name=?, emoji=?, price=?, rarity=?, model=?, pattern=?, bg_style=?, description=?, max_supply=? WHERE code=?",
+                (name, emoji, price, rarity, model, pattern, bg, desc, supply, code),
             )
         else:
             conn.execute(
-                "INSERT INTO gifts (code, name, emoji, price, rarity, max_supply) VALUES (?, ?, ?, ?, ?, ?)",
-                (code, name, emoji, price, rarity, max_supply),
+                "INSERT INTO gifts (code, name, emoji, price, rarity, model, pattern, bg_style, description, max_supply) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (code, name, emoji, price, rarity, model, pattern, bg, desc, supply),
             )
 
     existing = conn.execute("SELECT id FROM users WHERE username = ?", (ADMIN_USERNAME,)).fetchone()
     if not existing:
         cur = conn.execute(
-            "INSERT INTO users (username, password_hash, display_name, stars_balance, is_admin, created_at) "
-            "VALUES (?, ?, ?, ?, 1, ?)",
-            (ADMIN_USERNAME, generate_password_hash(ADMIN_PASSWORD), "создатель", 1000000, now()),
+            "INSERT INTO users (username, password_hash, display_name, bio, stars_balance, is_admin, created_at) "
+            "VALUES (?, ?, ?, ?, ?, 1, ?)",
+            (ADMIN_USERNAME, generate_password_hash(ADMIN_PASSWORD),
+             "Roma Shpakov #FLINRP", "@Bydy02 Manager, write to him", 1000000, now()),
         )
         uid = cur.lastrowid
-        conn.execute(
-            "INSERT INTO transactions (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)",
-            (uid, 1000000, "creator balance", now()),
-        )
+        conn.execute("INSERT INTO transactions (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)",
+                     (uid, 1000000, "creator balance", now()))
     else:
         conn.execute(
             "UPDATE users SET password_hash = ?, display_name = ?, is_admin = 1 WHERE username = ?",
-            (generate_password_hash(ADMIN_PASSWORD), "создатель", ADMIN_USERNAME),
+            (generate_password_hash(ADMIN_PASSWORD), "Roma Shpakov #FLINRP", ADMIN_USERNAME),
         )
 
     bot = conn.execute("SELECT id FROM users WHERE username = ?", (BOT_USERNAME,)).fetchone()
@@ -195,13 +232,15 @@ def init_db():
     conn.close()
 
 
-# ---------- Хелперы ----------
-
 def current_user():
     uid = session.get("user_id")
     if not uid:
         return None
-    return get_db().execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+    u = get_db().execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+    if u:
+        get_db().execute("UPDATE users SET last_seen = ? WHERE id = ?", (now(), uid))
+        get_db().commit()
+    return u
 
 
 def login_required(f):
@@ -226,8 +265,7 @@ def admin_required(f):
 
 
 def add_stars(db, user_id, amount, reason):
-    db.execute("UPDATE users SET stars_balance = stars_balance + ? WHERE id = ?",
-               (amount, user_id))
+    db.execute("UPDATE users SET stars_balance = stars_balance + ? WHERE id = ?", (amount, user_id))
     db.execute("INSERT INTO transactions (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)",
                (user_id, amount, reason, now()))
 
@@ -245,10 +283,8 @@ def get_or_create_chat(db, u1, u2):
 def next_serial(db, gift_id, max_supply):
     if not max_supply:
         return 0
-    used = db.execute(
-        "SELECT COUNT(*) FROM user_gifts WHERE gift_id = ? AND serial_no > 0",
-        (gift_id,),
-    ).fetchone()[0]
+    used = db.execute("SELECT COUNT(*) FROM user_gifts WHERE gift_id = ? AND serial_no > 0",
+                      (gift_id,)).fetchone()[0]
     if used >= max_supply:
         return None
     return used + 1
@@ -256,7 +292,7 @@ def next_serial(db, gift_id, max_supply):
 
 @app.context_processor
 def inject_user():
-    return {"me": current_user()}
+    return {"me": current_user(), "BG_STYLES": BG_STYLES}
 
 
 @app.template_filter("fmt_time")
@@ -275,11 +311,27 @@ def fmt_time(value):
     return dt.strftime("%d.%m.%Y %H:%M")
 
 
-# ---------- Бот ----------
+@app.template_filter("last_seen")
+def last_seen(value):
+    if not value:
+        return "был(а) недавно"
+    try:
+        dt = datetime.strptime(value, "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return "был(а) недавно"
+    diff = (datetime.now() - dt).total_seconds()
+    if diff < 120:
+        return "в сети"
+    if diff < 3600:
+        return f"был(а) {int(diff // 60)} мин назад"
+    if diff < 86400:
+        return f"был(а) {int(diff // 3600)} ч назад"
+    return "был(а) давно"
+
 
 def bot_reply(db, chat_id, bot_id, text):
     t = (text or "").strip().lower()
-    if any(k in t for k in ["удали чат", "очисти чат", "удалить чат", "стереть чат", "delete chat"]):
+    if any(k in t for k in ["удали чат", "очисти чат", "удалить чат", "стереть чат"]):
         db.execute("DELETE FROM messages WHERE chat_id = ?", (chat_id,))
         db.execute("DELETE FROM chats WHERE id = ?", (chat_id,))
         db.commit()
@@ -299,28 +351,25 @@ def bot_reply(db, chat_id, bot_id, text):
             f"<iframe width='100%' height='180' src='{yt}' frameborder='0' allowfullscreen></iframe>\n"
             f"<iframe width='100%' height='120' src='{sc}' frameborder='0'></iframe>"
         )
-    elif any(k in t for k in ["привет", "hello", "hi", "здравствуй"]):
+    elif any(k in t for k in ["привет", "hello", "hi"]):
         reply = "Привет! Я SWILL. Напиши «включи <песня>» или «удали чат»."
-    elif any(k in t for k in ["кто ты", "что ты", "помощь", "help", "команды"]):
+    elif any(k in t for k in ["помощь", "help", "команды", "кто ты"]):
         reply = ("Я SWILL — ИИ-помощник STARS.\n"
-                 "Команды:\n• включи <запрос> — музыка из YouTube/SoundCloud\n"
-                 "• удали чат — стереть этот чат и его сообщения\n"
-                 "• привет / кто ты")
+                 "• включи <запрос> — музыка\n"
+                 "• удали чат — очистить чат")
     else:
-        reply = "Не понял. Напиши «помощь», чтобы увидеть команды."
+        reply = "Напиши «помощь»."
     db.execute("INSERT INTO messages (chat_id, sender_id, content, created_at) VALUES (?, ?, ?, ?)",
                (chat_id, bot_id, reply, now()))
     db.commit()
 
-
-# ---------- Маршруты ----------
 
 @app.route("/")
 @login_required
 def feed():
     db = get_db()
     posts = db.execute("""
-        SELECT p.*, u.username, u.display_name,
+        SELECT p.*, u.username, u.display_name, u.avatar_emoji,
                (SELECT COUNT(*) FROM likes WHERE post_id = p.id) AS likes_count,
                (SELECT COUNT(*) FROM comments WHERE post_id = p.id) AS comments_count,
                EXISTS(SELECT 1 FROM likes WHERE post_id = p.id AND user_id = ?) AS liked
@@ -348,10 +397,8 @@ def register():
                 (username, generate_password_hash(password), 100, now()),
             )
             uid = cur.lastrowid
-            db.execute(
-                "INSERT INTO transactions (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)",
-                (uid, 100, "welcome bonus", now()),
-            )
+            db.execute("INSERT INTO transactions (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)",
+                       (uid, 100, "welcome bonus", now()))
             db.commit()
         except sqlite3.IntegrityError:
             flash("Имя занято.")
@@ -396,16 +443,12 @@ def create_post():
 @login_required
 def toggle_like(post_id):
     db = get_db()
-    if not db.execute("SELECT id FROM posts WHERE id = ?", (post_id,)).fetchone():
-        abort(404)
     ex = db.execute("SELECT 1 FROM likes WHERE user_id = ? AND post_id = ?",
                     (session["user_id"], post_id)).fetchone()
     if ex:
-        db.execute("DELETE FROM likes WHERE user_id = ? AND post_id = ?",
-                   (session["user_id"], post_id))
+        db.execute("DELETE FROM likes WHERE user_id = ? AND post_id = ?", (session["user_id"], post_id))
     else:
-        db.execute("INSERT INTO likes (user_id, post_id) VALUES (?, ?)",
-                   (session["user_id"], post_id))
+        db.execute("INSERT INTO likes (user_id, post_id) VALUES (?, ?)", (session["user_id"], post_id))
     db.commit()
     return redirect(request.referrer or url_for("feed"))
 
@@ -424,7 +467,7 @@ def post_detail(post_id):
         abort(404)
     if request.method == "POST":
         content = request.form.get("content", "").strip()
-        if content and len(content) <= 500:
+        if content:
             db.execute("INSERT INTO comments (user_id, post_id, content, created_at) VALUES (?, ?, ?, ?)",
                        (session["user_id"], post_id, content, now()))
             db.commit()
@@ -456,8 +499,7 @@ def profile(username):
     is_following = db.execute("SELECT 1 FROM follows WHERE follower_id = ? AND following_id = ?",
                               (session["user_id"], user["id"])).fetchone() is not None
     gifts = db.execute("""
-        SELECT g.emoji, g.name, g.price, g.rarity, g.max_supply,
-               ug.serial_no, ug.created_at, u.username AS from_username
+        SELECT g.*, ug.serial_no, ug.created_at, u.username AS from_username
         FROM user_gifts ug JOIN gifts g ON g.id = ug.gift_id
         LEFT JOIN users u ON u.id = ug.from_id
         WHERE ug.owner_id = ? ORDER BY ug.id DESC
@@ -480,8 +522,6 @@ def toggle_follow(username):
     user = db.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()
     if not user:
         abort(404)
-    if user["id"] == session["user_id"]:
-        return redirect(url_for("profile", username=username))
     ex = db.execute("SELECT 1 FROM follows WHERE follower_id = ? AND following_id = ?",
                     (session["user_id"], user["id"])).fetchone()
     if ex:
@@ -492,6 +532,30 @@ def toggle_follow(username):
                    (session["user_id"], user["id"]))
     db.commit()
     return redirect(url_for("profile", username=username))
+
+
+@app.route("/settings", methods=["GET", "POST"])
+@login_required
+def settings():
+    db = get_db()
+    if request.method == "POST":
+        db.execute(
+            "UPDATE users SET display_name=?, bio=?, phone=?, birth_date=?, work_hours=?, bg_theme=?, avatar_emoji=? WHERE id=?",
+            (
+                request.form.get("display_name", "").strip(),
+                request.form.get("bio", "").strip(),
+                request.form.get("phone", "").strip(),
+                request.form.get("birth_date", "").strip(),
+                request.form.get("work_hours", "").strip(),
+                request.form.get("bg_theme", "green"),
+                request.form.get("avatar_emoji", "").strip()[:4],
+                session["user_id"],
+            ),
+        )
+        db.commit()
+        flash("Профиль обновлён.")
+        return redirect(url_for("profile", username=current_user()["username"]))
+    return render_template("settings.html")
 
 
 @app.route("/shop")
@@ -526,17 +590,12 @@ def buy_gift(gift_id):
         return redirect(url_for("shop"))
     db.execute("UPDATE users SET stars_balance = stars_balance - ? WHERE id = ?",
                (gift["price"], session["user_id"]))
-    db.execute(
-        "INSERT INTO user_gifts (gift_id, owner_id, serial_no, created_at) VALUES (?, ?, ?, ?)",
-        (gift_id, session["user_id"], serial, now()),
-    )
+    db.execute("INSERT INTO user_gifts (gift_id, owner_id, serial_no, created_at) VALUES (?, ?, ?, ?)",
+               (gift_id, session["user_id"], serial, now()))
     db.execute("INSERT INTO transactions (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)",
                (session["user_id"], -gift["price"], f"buy {gift['code']}", now()))
     db.commit()
-    if serial:
-        flash(f"Куплено: {gift['name']} #{serial}/{gift['max_supply']} {gift['emoji']}")
-    else:
-        flash(f"Куплено: {gift['name']} {gift['emoji']}")
+    flash(f"Куплено: {gift['name']} {gift['emoji']}")
     return redirect(url_for("shop"))
 
 
@@ -561,17 +620,16 @@ def send_gift(username, gift_id):
         return redirect(url_for("profile", username=username))
     db.execute("UPDATE users SET stars_balance = stars_balance - ? WHERE id = ?",
                (gift["price"], session["user_id"]))
-    db.execute(
-        "INSERT INTO user_gifts (gift_id, owner_id, from_id, serial_no, created_at) VALUES (?, ?, ?, ?, ?)",
-        (gift_id, target["id"], session["user_id"], serial, now()),
-    )
+    db.execute("INSERT INTO user_gifts (gift_id, owner_id, from_id, serial_no, created_at) VALUES (?, ?, ?, ?, ?)",
+               (gift_id, target["id"], session["user_id"], serial, now()))
     db.execute("INSERT INTO transactions (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)",
                (session["user_id"], -gift["price"], f"gift {gift['code']} -> @{username}", now()))
+
+    chat = get_or_create_chat(db, session["user_id"], target["id"])
+    db.execute("INSERT INTO messages (chat_id, sender_id, content, gift_id, created_at) VALUES (?, ?, ?, ?, ?)",
+               (chat["id"], session["user_id"], f"Подарок: {gift['name']} {gift['emoji']}", gift_id, now()))
     db.commit()
-    if serial:
-        flash(f"Подарок отправлен @{username}: {gift['emoji']} {gift['name']} #{serial}/{gift['max_supply']}")
-    else:
-        flash(f"Подарок отправлен @{username}: {gift['emoji']}")
+    flash(f"Подарок отправлен @{username}: {gift['emoji']}")
     return redirect(url_for("profile", username=username))
 
 
@@ -584,19 +642,14 @@ def transactions():
     return render_template("transactions.html", rows=rows)
 
 
-# ---------- Чаты ----------
-
 @app.route("/chats")
 @login_required
 def chat_list():
     db = get_db()
     uid = session["user_id"]
     rows = db.execute("""
-        SELECT c.*,
-               CASE WHEN c.user_a = ? THEN c.user_b ELSE c.user_a END AS other_id
-        FROM chats c
-        WHERE c.user_a = ? OR c.user_b = ?
-        ORDER BY c.id DESC
+        SELECT c.*, CASE WHEN c.user_a = ? THEN c.user_b ELSE c.user_a END AS other_id
+        FROM chats c WHERE c.user_a = ? OR c.user_b = ? ORDER BY c.id DESC
     """, (uid, uid, uid)).fetchall()
     items = []
     for r in rows:
@@ -616,7 +669,10 @@ def chat_with(username):
         abort(404)
     chat = get_or_create_chat(db, session["user_id"], other["id"])
     messages = db.execute("""
-        SELECT m.*, u.username FROM messages m JOIN users u ON u.id = m.sender_id
+        SELECT m.*, u.username, g.emoji AS gift_emoji, g.name AS gift_name,
+               g.bg_style AS gift_bg, g.model AS gift_model, g.pattern AS gift_pattern
+        FROM messages m JOIN users u ON u.id = m.sender_id
+        LEFT JOIN gifts g ON g.id = m.gift_id
         WHERE m.chat_id = ? ORDER BY m.id ASC
     """, (chat["id"],)).fetchall()
     return render_template("chat.html", other=other, messages=messages, chat=chat)
@@ -630,7 +686,7 @@ def send_message(chat_id):
     if not chat or session["user_id"] not in (chat["user_a"], chat["user_b"]):
         abort(404)
     content = request.form.get("content", "").strip()
-    if content and len(content) <= 1000:
+    if content:
         db.execute("INSERT INTO messages (chat_id, sender_id, content, created_at) VALUES (?, ?, ?, ?)",
                    (chat_id, session["user_id"], content, now()))
         db.commit()
@@ -642,8 +698,6 @@ def send_message(chat_id):
         return redirect(url_for("chat_with", username=other["username"]))
     return redirect(url_for("chat_list"))
 
-
-# ---------- Админ ----------
 
 @app.route("/admin")
 @admin_required
@@ -663,9 +717,6 @@ def admin_give():
     except ValueError:
         flash("Сумма должна быть числом.")
         return redirect(url_for("admin_panel"))
-    if amount == 0:
-        flash("Сумма не может быть 0.")
-        return redirect(url_for("admin_panel"))
     user = db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
     if not user:
         flash("Пользователь не найден.")
@@ -676,19 +727,24 @@ def admin_give():
     return redirect(url_for("admin_panel"))
 
 
-# ---------- PWA ----------
-
 @app.route("/manifest.json")
 def manifest():
-    return app.send_static_file("manifest.json")
+    return {
+        "name": "STARS",
+        "short_name": "STARS",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "background_color": "#0e0e16",
+        "theme_color": "#0e0e16",
+        "icons": [],
+    }, 200, {"Content-Type": "application/manifest+json"}
 
 
 @app.route("/sw.js")
-def service_worker():
-    resp = app.send_static_file("sw.js")
-    resp.headers["Content-Type"] = "application/javascript"
-    resp.headers["Service-Worker-Allowed"] = "/"
-    return resp
+def sw():
+    js = "self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));"
+    return js, 200, {"Content-Type": "application/javascript"}
 
 
 try:
