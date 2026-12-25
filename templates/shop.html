@@ -5,7 +5,6 @@
   <p class="muted">Баланс: <strong>{{ me.stars_balance }} ⭐</strong></p>
 </div>
 {% for g in gifts %}
-  {% set left = g.max_supply - g.sold if g.max_supply else 0 %}
   <div class="card row">
     <span style="font-size:2rem">{{ g.emoji }}</span>
     <div style="flex:1">
