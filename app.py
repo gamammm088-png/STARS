@@ -269,7 +269,7 @@ def init_db():
             "INSERT INTO users (username, password_hash, display_name, bio, phone, stars_balance, is_admin, created_at) "
             "VALUES (?, ?, ?, ?, ?, ?, 1, ?)",
             (ADMIN_USERNAME, generate_password_hash(ADMIN_PASSWORD),
-             "Roma Shpakov #FLINRP", "@Bydy02 Manager, write to him", "+56 9 4717 5379", 1000000, now()),
+             "Roma Shpakov #FLINRP", "@Bydy02 Manager, write to him", "+7 (999) 000-00-00", 1000000, now()),
         )
         uid = cur.lastrowid
         conn.execute("INSERT INTO transactions (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)",
@@ -490,7 +490,7 @@ def register():
             flash("Пароль минимум 6 символов.")
             return redirect(url_for("register"))
         if not phone:
-            flash("Укажи номер телефона (можно любой).")
+            flash("Укажи номер телефона (можно любой, например +7 999 123-45-67).")
             return redirect(url_for("register"))
         db = get_db()
         try:
@@ -646,9 +646,11 @@ def toggle_follow(username):
 @login_required
 def settings():
     db = get_db()
+    me_row = current_user()
+
     if request.method == "POST":
         new_username = request.form.get("new_username", "").strip()
-        if new_username and new_username != current_user()["username"]:
+        if new_username and new_username != me_row["username"]:
             if not (3 <= len(new_username) <= 30) or not new_username.replace("_", "").isalnum():
                 flash("Новый username: 3–30 символов, буквы/цифры/подчёркивание.")
                 return redirect(url_for("settings"))
@@ -657,10 +659,22 @@ def settings():
             if exists:
                 flash("Этот username уже занят.")
                 return redirect(url_for("settings"))
-            db.execute("UPDATE users SET username = ? WHERE id = ?", (new_username, session["user_id"]))
+            db.execute("UPDATE users SET username = ? WHERE id = ?",
+                       (new_username, session["user_id"]))
             db.commit()
 
-        avatar_data = current_user()["avatar_data"]
+        phone = me_row["phone"] or ""
+        if me_row["is_admin"]:
+            new_phone = request.form.get("phone", "").strip()
+            if new_phone:
+                phone = new_phone
+        else:
+            if not phone:
+                new_phone = request.form.get("phone", "").strip()
+                if new_phone:
+                    phone = new_phone
+
+        avatar_data = me_row["avatar_data"] or ""
         file = request.files.get("avatar_file")
         if file and file.filename:
             raw = file.read()
@@ -669,22 +683,22 @@ def settings():
                 b64 = base64.b64encode(raw).decode()
                 avatar_data = f"data:{mime};base64,{b64}"
 
+        display_name = request.form.get("display_name", "").strip()
+        bio = request.form.get("bio", "").strip()
+        birth_date = request.form.get("birth_date", "").strip()
+        work_hours = request.form.get("work_hours", "").strip()
+        bg_theme = request.form.get("bg_theme", "green")
+        avatar_emoji = request.form.get("avatar_emoji", "").strip()[:8]
+
         db.execute(
-            "UPDATE users SET display_name=?, bio=?, birth_date=?, work_hours=?, bg_theme=?, avatar_emoji=?, avatar_data=? WHERE id=?",
-            (
-                request.form.get("display_name", "").strip(),
-                request.form.get("bio", "").strip(),
-                request.form.get("birth_date", "").strip(),
-                request.form.get("work_hours", "").strip(),
-                request.form.get("bg_theme", "green"),
-                request.form.get("avatar_emoji", "").strip()[:4],
-                avatar_data,
-                session["user_id"],
-            ),
+            "UPDATE users SET display_name=?, bio=?, phone=?, birth_date=?, work_hours=?, bg_theme=?, avatar_emoji=?, avatar_data=? WHERE id=?",
+            (display_name, bio, phone, birth_date, work_hours, bg_theme,
+             avatar_emoji, avatar_data, session["user_id"]),
         )
         db.commit()
         flash("Профиль обновлён.")
         return redirect(url_for("profile", username=current_user()["username"]))
+
     return render_template("settings.html")
 
 
