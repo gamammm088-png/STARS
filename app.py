@@ -705,6 +705,66 @@ def settings():
         bg_theme = request.form.get("bg_theme", "green")
         avatar_emoji = request.form.get("avatar_emoji", "").strip()[:8]
 
+        try:
+            db.execute(
+                "UPDATE users SET display_name=?, bio=?, phone=?, birth_date=?, work_hours=?, bg_theme=?, avatar_emoji=?, avatar_data=? WHERE id=?",
+                (display_name, bio, phone, birth_date, work_hours, bg_theme,
+                 avatar_emoji, avatar_data, session["user_id"]),
+            )
+            db.commit()
+            flash("Профиль обновлён.")
+        except Exception as e:
+            db.rollback()
+            flash(f"Ошибка сохранения профиля: {e}")
+
+        # принудительно сбрасываем кэш пользователя
+        g.pop("db", None)
+        return redirect(url_for("profile", username=current_user()["username"]))
+
+    return render_template("settings.html")
+
+    if request.method == "POST":
+        new_username = request.form.get("new_username", "").strip()
+        if new_username and new_username != me_row["username"]:
+            if not (3 <= len(new_username) <= 30) or not new_username.replace("_", "").isalnum():
+                flash("Новый username: 3–30 символов, буквы/цифры/подчёркивание.")
+                return redirect(url_for("settings"))
+            exists = db.execute("SELECT id FROM users WHERE username = ? AND id != ?",
+                                (new_username, session["user_id"])).fetchone()
+            if exists:
+                flash("Этот username уже занят.")
+                return redirect(url_for("settings"))
+            db.execute("UPDATE users SET username = ? WHERE id = ?",
+                       (new_username, session["user_id"]))
+            db.commit()
+
+        phone = me_row["phone"] or ""
+        if me_row["is_admin"]:
+            new_phone = request.form.get("phone", "").strip()
+            if new_phone:
+                phone = new_phone
+        else:
+            if not phone:
+                new_phone = request.form.get("phone", "").strip()
+                if new_phone:
+                    phone = new_phone
+
+        avatar_data = me_row["avatar_data"] or ""
+        file = request.files.get("avatar_file")
+        if file and file.filename:
+            raw = file.read()
+            if len(raw) <= 2 * 1024 * 1024:
+                mime = file.mimetype or "image/png"
+                b64 = base64.b64encode(raw).decode()
+                avatar_data = f"data:{mime};base64,{b64}"
+
+        display_name = request.form.get("display_name", "").strip()
+        bio = request.form.get("bio", "").strip()
+        birth_date = request.form.get("birth_date", "").strip()
+        work_hours = request.form.get("work_hours", "").strip()
+        bg_theme = request.form.get("bg_theme", "green")
+        avatar_emoji = request.form.get("avatar_emoji", "").strip()[:8]
+
         db.execute(
             "UPDATE users SET display_name=?, bio=?, phone=?, birth_date=?, work_hours=?, bg_theme=?, avatar_emoji=?, avatar_data=? WHERE id=?",
             (display_name, bio, phone, birth_date, work_hours, bg_theme,
