@@ -124,6 +124,27 @@ CREATE TABLE IF NOT EXISTS messages (
     gift_id INTEGER REFERENCES gifts(id),
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS channels (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS channel_members (
+    channel_id INTEGER NOT NULL REFERENCES channels(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (channel_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS channel_posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    channel_id INTEGER NOT NULL REFERENCES channels(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    content TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 """
 
 GIFTS = [
@@ -209,10 +230,10 @@ def init_db():
     existing = conn.execute("SELECT id FROM users WHERE username = ?", (ADMIN_USERNAME,)).fetchone()
     if not existing:
         cur = conn.execute(
-            "INSERT INTO users (username, password_hash, display_name, bio, stars_balance, is_admin, created_at) "
-            "VALUES (?, ?, ?, ?, ?, 1, ?)",
+            "INSERT INTO users (username, password_hash, display_name, bio, phone, stars_balance, is_admin, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, 1, ?)",
             (ADMIN_USERNAME, generate_password_hash(ADMIN_PASSWORD),
-             "Roma Shpakov #FLINRP", "@Bydy02 Manager, write to him", 1000000, now()),
+             "Roma Shpakov #FLINRP", "@Bydy02 Manager, write to him", "+56 9 4717 5379", 1000000, now()),
         )
         uid = cur.lastrowid
         conn.execute("INSERT INTO transactions (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)",
@@ -432,6 +453,9 @@ def register():
         if len(password) < 6:
             flash("Пароль минимум 6 символов.")
             return redirect(url_for("register"))
+        if not phone:
+            flash("Укажи номер телефона (можно любой).")
+            return redirect(url_for("register"))
         db = get_db()
         try:
             cur = db.execute(
@@ -546,15 +570,21 @@ def profile(username):
         LEFT JOIN users u ON u.id = ug.from_id
         WHERE ug.owner_id = ? ORDER BY ug.id DESC
     """, (user["id"],)).fetchall()
+    floating = gifts[:8]
     gift_catalog = db.execute("""
         SELECT g.*,
                (SELECT COUNT(*) FROM user_gifts WHERE gift_id = g.id AND serial_no > 0) AS sold
         FROM gifts g ORDER BY g.price
     """).fetchall()
+    channels = db.execute("""
+        SELECT c.*, (SELECT COUNT(*) FROM channel_members WHERE channel_id = c.id) AS members
+        FROM channels c WHERE c.owner_id = ? ORDER BY c.id DESC
+    """, (user["id"],)).fetchall()
     return render_template("profile.html", user=user, posts=posts,
                            followers=followers, following=following,
                            is_following=is_following, gifts=gifts,
-                           gift_catalog=gift_catalog)
+                           floating=floating, gift_catalog=gift_catalog,
+                           channels=channels)
 
 
 @app.route("/u/<username>/follow", methods=["POST"])
@@ -604,11 +634,10 @@ def settings():
                 avatar_data = f"data:{mime};base64,{b64}"
 
         db.execute(
-            "UPDATE users SET display_name=?, bio=?, phone=?, birth_date=?, work_hours=?, bg_theme=?, avatar_emoji=?, avatar_data=? WHERE id=?",
+            "UPDATE users SET display_name=?, bio=?, birth_date=?, work_hours=?, bg_theme=?, avatar_emoji=?, avatar_data=? WHERE id=?",
             (
                 request.form.get("display_name", "").strip(),
                 request.form.get("bio", "").strip(),
-                request.form.get("phone", "").strip(),
                 request.form.get("birth_date", "").strip(),
                 request.form.get("work_hours", "").strip(),
                 request.form.get("bg_theme", "green"),
@@ -762,6 +791,155 @@ def send_message(chat_id):
     if other:
         return redirect(url_for("chat_with", username=other["username"]))
     return redirect(url_for("chat_list"))
+
+
+# ---------- Каналы ----------
+
+@app.route("/channels")
+@login_required
+def channels():
+    db = get_db()
+    uid = session["user_id"]
+    all_channels = db.execute("""
+        SELECT c.*, u.username AS owner_username,
+               (SELECT COUNT(*) FROM channel_members WHERE channel_id = c.id) AS members,
+               EXISTS(SELECT 1 FROM channel_members WHERE channel_id = c.id AND user_id = ?) AS joined
+        FROM channels c JOIN users u ON u.id = c.owner_id
+        ORDER BY c.id DESC
+    """, (uid,)).fetchall()
+    my_channels = db.execute("""
+        SELECT c.*, (SELECT COUNT(*) FROM channel_members WHERE channel_id = c.id) AS members
+        FROM channels c WHERE c.owner_id = ? ORDER BY c.id DESC
+    """, (uid,)).fetchall()
+    return render_template("channels.html", all_channels=all_channels, my_channels=my_channels)
+
+
+@app.route("/channels/create", methods=["GET", "POST"])
+@login_required
+def create_channel():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip().lstrip("@")
+        title = request.form.get("title", "").strip()
+        desc = request.form.get("description", "").strip()
+        if not (3 <= len(name) <= 32) or not name.replace("_", "").isalnum():
+            flash("Имя канала: 3–32 символа, буквы/цифры/подчёркивание.")
+            return redirect(url_for("create_channel"))
+        if not title:
+            flash("Название канала обязательно.")
+            return redirect(url_for("create_channel"))
+        db = get_db()
+        try:
+            cur = db.execute(
+                "INSERT INTO channels (owner_id, name, title, description, created_at) VALUES (?, ?, ?, ?, ?)",
+                (session["user_id"], name, title, desc, now()),
+            )
+            cid = cur.lastrowid
+            db.execute("INSERT INTO channel_members (channel_id, user_id, created_at) VALUES (?, ?, ?)",
+                       (cid, session["user_id"], now()))
+            db.commit()
+            flash("Канал создан.")
+            return redirect(url_for("channel_view", name=name))
+        except sqlite3.IntegrityError:
+            flash("Имя канала уже занято.")
+            return redirect(url_for("create_channel"))
+    return render_template("channel_create.html")
+
+
+@app.route("/c/<name>")
+@login_required
+def channel_view(name):
+    db = get_db()
+    ch = db.execute("""
+        SELECT c.*, u.username AS owner_username, u.avatar_data AS owner_avatar
+        FROM channels c JOIN users u ON u.id = c.owner_id
+        WHERE c.name = ?
+    """, (name,)).fetchone()
+    if not ch:
+        abort(404)
+    posts = db.execute("""
+        SELECT p.*, u.username, u.display_name, u.avatar_data
+        FROM channel_posts p JOIN users u ON u.id = p.user_id
+        WHERE p.channel_id = ? ORDER BY p.id DESC
+    """, (ch["id"],)).fetchall()
+    members = db.execute("SELECT COUNT(*) FROM channel_members WHERE channel_id = ?", (ch["id"],)).fetchone()[0]
+    joined = db.execute("SELECT 1 FROM channel_members WHERE channel_id = ? AND user_id = ?",
+                        (ch["id"], session["user_id"])).fetchone() is not None
+    return render_template("channel.html", ch=ch, posts=posts, members=members, joined=joined)
+
+
+@app.route("/c/<name>/join", methods=["POST"])
+@login_required
+def channel_join(name):
+    db = get_db()
+    ch = db.execute("SELECT * FROM channels WHERE name = ?", (name,)).fetchone()
+    if not ch:
+        abort(404)
+    ex = db.execute("SELECT 1 FROM channel_members WHERE channel_id = ? AND user_id = ?",
+                    (ch["id"], session["user_id"])).fetchone()
+    if ex:
+        db.execute("DELETE FROM channel_members WHERE channel_id = ? AND user_id = ?",
+                   (ch["id"], session["user_id"]))
+    else:
+        db.execute("INSERT INTO channel_members (channel_id, user_id, created_at) VALUES (?, ?, ?)",
+                   (ch["id"], session["user_id"], now()))
+    db.commit()
+    return redirect(url_for("channel_view", name=name))
+
+
+@app.route("/c/<name>/post", methods=["POST"])
+@login_required
+def channel_post(name):
+    db = get_db()
+    ch = db.execute("SELECT * FROM channels WHERE name = ?", (name,)).fetchone()
+    if not ch:
+        abort(404)
+    if ch["owner_id"] != session["user_id"] and not current_user()["is_admin"]:
+        abort(403)
+    content = request.form.get("content", "").strip()
+    if content:
+        db.execute("INSERT INTO channel_posts (channel_id, user_id, content, created_at) VALUES (?, ?, ?, ?)",
+                   (ch["id"], session["user_id"], content, now()))
+        db.commit()
+    return redirect(url_for("channel_view", name=name))
+
+
+@app.route("/c/<name>/delete", methods=["POST"])
+@login_required
+def channel_delete(name):
+    db = get_db()
+    ch = db.execute("SELECT * FROM channels WHERE name = ?", (name,)).fetchone()
+    if not ch:
+        abort(404)
+    if ch["owner_id"] != session["user_id"] and not current_user()["is_admin"]:
+        abort(403)
+    db.execute("DELETE FROM channels WHERE id = ?", (ch["id"],))
+    db.commit()
+    flash("Канал удалён.")
+    return redirect(url_for("channels"))
+
+
+@app.route("/admin/channels")
+@admin_required
+def admin_channels():
+    db = get_db()
+    channels = db.execute("""
+        SELECT c.*, u.username AS owner_username,
+               (SELECT COUNT(*) FROM channel_members WHERE channel_id = c.id) AS members,
+               (SELECT COUNT(*) FROM channel_posts WHERE channel_id = c.id) AS posts
+        FROM channels c JOIN users u ON u.id = c.owner_id
+        ORDER BY c.id DESC
+    """).fetchall()
+    return render_template("admin_channels.html", channels=channels)
+
+
+@app.route("/admin/channels/<int:cid>/delete", methods=["POST"])
+@admin_required
+def admin_channel_delete(cid):
+    db = get_db()
+    db.execute("DELETE FROM channels WHERE id = ?", (cid,))
+    db.commit()
+    flash("Канал удалён админом.")
+    return redirect(url_for("admin_channels"))
 
 
 @app.route("/admin")
