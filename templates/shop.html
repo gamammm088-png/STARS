@@ -11,17 +11,16 @@
     <div style="flex:1">
       <strong>{{ g.name }}</strong>
       <span class="muted rarity-{{ g.rarity }}">· {{ g.rarity }}</span>
-      {% if g.max_supply %}
-        <span class="muted">· {{ g.sold }}/{{ g.max_supply }}</span>
-      {% endif %}
+      {% if g.max_supply %}<span class="muted">· {{ g.sold }}/{{ g.max_supply }}</span>{% endif %}
       <br>
+      <span class="muted">{{ g.description }}</span><br>
       <span class="muted">{{ g.price }} ⭐</span>
     </div>
     {% if g.max_supply and g.sold >= g.max_supply %}
       <span class="muted">распродано</span>
     {% else %}
       <form method="post" action="{{ url_for('buy_gift', gift_id=g.id) }}">
-        <button type="submit" {% if me.stars_balance < g.price %}disabled{% endif %}>Купить</button>
+        <button class="btn" {% if me.stars_balance < g.price %}disabled{% endif %}>Купить</button>
       </form>
     {% endif %}
     {% if owned_map.get(g.id) %}<span class="muted">×{{ owned_map[g.id] }}</span>{% endif %}
