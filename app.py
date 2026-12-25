@@ -183,6 +183,42 @@ BG_STYLES = {
     "cyan":   "linear-gradient(135deg, #052a3a, #107a8a)",
 }
 
+BG_PATTERNS = {
+    "black":  "repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 6px, transparent 6px 14px)",
+    "red":    "repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 8px, transparent 8px 18px)",
+    "green":  "radial-gradient(circle at 20% 20%, rgba(255,255,255,.12) 0 3px, transparent 4px), radial-gradient(circle at 70% 60%, rgba(255,255,255,.1) 0 2px, transparent 3px)",
+    "pink":   "repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 12px)",
+    "purple": "radial-gradient(circle at 30% 30%, rgba(255,255,255,.14) 0 2px, transparent 3px), radial-gradient(circle at 80% 70%, rgba(255,255,255,.12) 0 2px, transparent 3px)",
+    "blue":   "linear-gradient(45deg, rgba(255,255,255,.06) 25%, transparent 25% 75%, rgba(255,255,255,.06) 75%)",
+    "gold":   "repeating-linear-gradient(45deg, rgba(255,235,150,.1) 0 5px, transparent 5px 15px)",
+    "silver": "repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 4px, transparent 4px 16px)",
+    "brown":  "repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 6px, transparent 6px 16px)",
+    "yellow": "radial-gradient(circle at 25% 25%, rgba(255,255,255,.15) 0 3px, transparent 4px), radial-gradient(circle at 75% 75%, rgba(255,255,255,.12) 0 3px, transparent 4px)",
+    "orange": "repeating-linear-gradient(135deg, rgba(255,255,255,.08) 0 6px, transparent 6px 14px)",
+    "cyan":   "linear-gradient(135deg, rgba(255,255,255,.08) 25%, transparent 25% 75%, rgba(255,255,255,.08) 75%)",
+}
+
+GIFT_SVGS = {
+    "heart": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g1" cx="35%" cy="30%"><stop offset="0%" stop-color="#ff8aa8"/><stop offset="60%" stop-color="#e0345e"/><stop offset="100%" stop-color="#7a0f2a"/></radialGradient></defs><path d="M50 84 C20 62 10 44 14 30 C18 16 34 12 50 28 C66 12 82 16 86 30 C90 44 80 62 50 84Z" fill="url(#g1)" stroke="#ffd0dc" stroke-width="3"/><ellipse cx="34" cy="30" rx="8" ry="5" fill="#fff" opacity=".55"/></svg>',
+    "duck": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe066"/><stop offset="100%" stop-color="#e0a800"/></linearGradient></defs><ellipse cx="50" cy="68" rx="30" ry="20" fill="url(#g2)" stroke="#b8860b" stroke-width="3"/><circle cx="66" cy="40" r="16" fill="url(#g2)" stroke="#b8860b" stroke-width="3"/><path d="M80 40 L94 44 L80 48Z" fill="#ff7a00"/><circle cx="70" cy="36" r="2.5" fill="#222"/></svg>',
+    "rose": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g3" cx="40%" cy="30%"><stop offset="0%" stop-color="#ff7aa8"/><stop offset="100%" stop-color="#8a0f3c"/></radialGradient></defs><path d="M50 78 C48 62 48 50 50 40" stroke="#2f8a3f" stroke-width="6" fill="none"/><path d="M50 60 C38 56 32 60 28 66" stroke="#2f8a3f" stroke-width="5" fill="none"/><circle cx="50" cy="34" r="20" fill="url(#g3)" stroke="#ffd0dc" stroke-width="2"/><path d="M40 30 C46 24 56 24 62 30 C56 36 44 36 40 30Z" fill="#ffd0dc" opacity=".5"/></svg>',
+    "bear": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g4" cx="40%" cy="30%"><stop offset="0%" stop-color="#c98a4a"/><stop offset="100%" stop-color="#6a3a14"/></radialGradient></defs><circle cx="28" cy="30" r="12" fill="url(#g4)"/><circle cx="72" cy="30" r="12" fill="url(#g4)"/><circle cx="50" cy="52" r="28" fill="url(#g4)" stroke="#4a260c" stroke-width="3"/><ellipse cx="50" cy="60" rx="12" ry="9" fill="#e8c39a"/><circle cx="40" cy="46" r="3.5" fill="#222"/><circle cx="60" cy="46" r="3.5" fill="#222"/><ellipse cx="50" cy="56" rx="4" ry="3" fill="#222"/></svg>',
+    "cake": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe6ef"/><stop offset="100%" stop-color="#ff8ab0"/></linearGradient></defs><rect x="22" y="52" width="56" height="28" rx="8" fill="url(#g5)" stroke="#c9527a" stroke-width="3"/><rect x="22" y="44" width="56" height="12" rx="6" fill="#fff6fa" stroke="#c9527a" stroke-width="2"/><rect x="46" y="24" width="8" height="20" rx="4" fill="#ffcf4a"/><ellipse cx="50" cy="20" rx="4" ry="6" fill="#ff9d2e"/><circle cx="34" cy="60" r="3" fill="#e0345e"/><circle cx="50" cy="64" r="3" fill="#e0345e"/><circle cx="66" cy="60" r="3" fill="#e0345e"/></svg>',
+    "tree": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g6" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4fd06a"/><stop offset="100%" stop-color="#0f5a24"/></linearGradient></defs><rect x="46" y="74" width="8" height="16" fill="#6a3a14"/><path d="M50 14 L70 44 L60 44 L76 68 L24 68 L40 44 L30 44Z" fill="url(#g6)" stroke="#0a3a16" stroke-width="3"/><circle cx="50" cy="18" r="4" fill="#ffd54a"/><circle cx="38" cy="46" r="2.5" fill="#ff5a5a"/><circle cx="62" cy="58" r="2.5" fill="#5ad0ff"/></svg>',
+    "fire": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g7" cx="50%" cy="70%"><stop offset="0%" stop-color="#fff2a8"/><stop offset="45%" stop-color="#ff9d2e"/><stop offset="100%" stop-color="#c92a0f"/></radialGradient></defs><path d="M50 12 C62 32 76 42 70 62 C66 78 58 86 50 88 C42 86 34 78 30 62 C24 42 38 32 50 12Z" fill="url(#g7)" stroke="#ffd0a0" stroke-width="2"/><path d="M50 40 C56 50 60 58 58 68 C56 76 53 80 50 82 C47 80 44 76 42 68 C40 58 44 50 50 40Z" fill="#fff6c8" opacity=".85"/></svg>',
+    "star": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g8" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff6a8"/><stop offset="100%" stop-color="#f0a800"/></linearGradient></defs><path d="M50 12 L61 38 L89 41 L68 60 L75 88 L50 73 L25 88 L32 60 L11 41 L39 38Z" fill="url(#g8)" stroke="#b87a00" stroke-width="3"/><circle cx="50" cy="50" r="4" fill="#fff" opacity=".7"/></svg>',
+    "moon": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g9" cx="40%" cy="35%"><stop offset="0%" stop-color="#f6f0ff"/><stop offset="100%" stop-color="#8a7ab8"/></radialGradient></defs><path d="M62 14 A38 38 0 1 0 86 66 A30 30 0 1 1 62 14Z" fill="url(#g9)" stroke="#c8b8ff" stroke-width="3"/><circle cx="34" cy="46" r="4" fill="#c0b0e8" opacity=".6"/><circle cx="44" cy="64" r="3" fill="#c0b0e8" opacity=".6"/></svg>',
+    "sun": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g10" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff6a8"/><stop offset="100%" stop-color="#ff8a00"/></radialGradient></defs><g stroke="#ffcf4a" stroke-width="4" stroke-linecap="round"><line x1="50" y1="6" x2="50" y2="20"/><line x1="50" y1="80" x2="50" y2="94"/><line x1="6" y1="50" x2="20" y2="50"/><line x1="80" y1="50" x2="94" y2="50"/><line x1="19" y1="19" x2="29" y2="29"/><line x1="71" y1="71" x2="81" y2="81"/><line x1="81" y1="19" x2="71" y2="29"/><line x1="29" y1="71" x2="19" y2="81"/></g><circle cx="50" cy="50" r="22" fill="url(#g10)" stroke="#c95a00" stroke-width="3"/><circle cx="42" cy="46" r="3" fill="#7a3a00"/><circle cx="58" cy="46" r="3" fill="#7a3a00"/><path d="M42 58 Q50 64 58 58" stroke="#7a3a00" stroke-width="2.5" fill="none"/></svg>',
+    "crown": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g11" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe680"/><stop offset="100%" stop-color="#c98a00"/></linearGradient></defs><path d="M18 70 L24 30 L40 50 L50 20 L60 50 L76 30 L82 70Z" fill="url(#g11)" stroke="#8a5a00" stroke-width="3"/><rect x="18" y="70" width="64" height="10" rx="4" fill="#e0a800" stroke="#8a5a00" stroke-width="2"/><circle cx="50" cy="20" r="4" fill="#ff4a6a"/><circle cx="24" cy="30" r="3" fill="#4aa3ff"/><circle cx="76" cy="30" r="3" fill="#4aa3ff"/></svg>',
+    "diamond": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g12" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d8fbff"/><stop offset="50%" stop-color="#6ad8ff"/><stop offset="100%" stop-color="#1a6ab8"/></linearGradient></defs><path d="M30 24 L70 24 L88 44 L50 86 L12 44Z" fill="url(#g12)" stroke="#e8fbff" stroke-width="3"/><path d="M30 24 L50 44 L70 24" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><path d="M12 44 L88 44" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M50 44 L50 86" stroke="#fff" stroke-width="2" opacity=".4"/></svg>',
+    "rocket": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g13" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f0f4ff"/><stop offset="100%" stop-color="#8a9ac8"/></linearGradient></defs><path d="M50 10 C64 26 68 44 64 62 L36 62 C32 44 36 26 50 10Z" fill="url(#g13)" stroke="#4a5a8a" stroke-width="3"/><circle cx="50" cy="36" r="8" fill="#5ad0ff" stroke="#2a6a9a" stroke-width="2"/><path d="M36 54 L22 70 L36 68Z" fill="#e0345e"/><path d="M64 54 L78 70 L64 68Z" fill="#e0345e"/><path d="M44 64 Q50 90 56 64Z" fill="#ffb03a"/></svg>',
+    "trophy": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g14" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff0a8"/><stop offset="100%" stop-color="#c98a00"/></linearGradient></defs><path d="M30 18 H70 V44 C70 58 60 66 50 68 C40 66 30 58 30 44Z" fill="url(#g14)" stroke="#8a5a00" stroke-width="3"/><path d="M30 24 H16 C16 40 24 46 32 46" stroke="#c98a00" stroke-width="5" fill="none"/><path d="M70 24 H84 C84 40 76 46 68 46" stroke="#c98a00" stroke-width="5" fill="none"/><rect x="44" y="68" width="12" height="14" fill="#c98a00"/><rect x="32" y="82" width="36" height="8" rx="3" fill="#8a5a00"/></svg>',
+    "ring": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g15" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f4f6ff"/><stop offset="100%" stop-color="#8a94b8"/></linearGradient></defs><ellipse cx="50" cy="64" rx="26" ry="18" fill="none" stroke="url(#g15)" stroke-width="8"/><path d="M40 36 L50 18 L60 36 L50 44Z" fill="#9ae8ff" stroke="#4ab0e0" stroke-width="3"/><circle cx="50" cy="30" r="3" fill="#fff" opacity=".8"/></svg>',
+    "unicorn": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g16" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd0f0"/><stop offset="50%" stop-color="#c8a8ff"/><stop offset="100%" stop-color="#8ae8ff"/></linearGradient></defs><path d="M34 74 C26 60 30 44 44 36 L58 28 L54 42 C66 44 74 54 72 66 C70 76 58 82 46 80Z" fill="url(#g16)" stroke="#6a5a9a" stroke-width="3"/><path d="M58 28 L70 12 L64 30Z" fill="#ffd54a" stroke="#c98a00" stroke-width="2"/><circle cx="62" cy="46" r="2.5" fill="#222"/></svg>',
+    "phoenix": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g17" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff0a8"/><stop offset="50%" stop-color="#ff7a2e"/><stop offset="100%" stop-color="#a81a0a"/></radialGradient></defs><path d="M50 14 C64 28 78 34 84 52 C74 48 66 50 60 58 C68 66 68 78 58 86 C56 74 52 70 50 70 C48 70 44 74 42 86 C32 78 32 66 40 58 C34 50 26 48 16 52 C22 34 36 28 50 14Z" fill="url(#g17)" stroke="#ffd0a0" stroke-width="2"/><circle cx="50" cy="46" r="6" fill="#fff6c8" opacity=".8"/></svg>',
+    "galaxy": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g18" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff"/><stop offset="35%" stop-color="#b88aff"/><stop offset="100%" stop-color="#1a0a4a"/></radialGradient></defs><circle cx="50" cy="50" r="38" fill="url(#g18)" stroke="#8a6aff" stroke-width="2"/><path d="M50 50 C36 44 28 52 30 60 C32 68 44 70 50 64 C58 56 66 50 62 42 C58 34 46 34 42 40" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/><circle cx="24" cy="26" r="1.5" fill="#fff"/><circle cx="78" cy="30" r="1.5" fill="#fff"/><circle cx="72" cy="76" r="1.5" fill="#fff"/></svg>',
+}
+
 
 def now():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -316,7 +352,7 @@ def next_serial(db, gift_id, max_supply):
 
 @app.context_processor
 def inject_user():
-    return {"me": current_user(), "BG_STYLES": BG_STYLES}
+    return {"me": current_user(), "BG_STYLES": BG_STYLES, "BG_PATTERNS": BG_PATTERNS, "GIFT_SVGS": GIFT_SVGS}
 
 
 @app.template_filter("fmt_time")
@@ -764,7 +800,8 @@ def chat_with(username):
     chat = get_or_create_chat(db, session["user_id"], other["id"])
     messages = db.execute("""
         SELECT m.*, u.username, g.emoji AS gift_emoji, g.name AS gift_name,
-               g.bg_style AS gift_bg, g.model AS gift_model, g.pattern AS gift_pattern
+               g.bg_style AS gift_bg, g.model AS gift_model, g.pattern AS gift_pattern,
+               g.code AS gift_code
         FROM messages m JOIN users u ON u.id = m.sender_id
         LEFT JOIN gifts g ON g.id = m.gift_id
         WHERE m.chat_id = ? ORDER BY m.id ASC
@@ -792,8 +829,6 @@ def send_message(chat_id):
         return redirect(url_for("chat_with", username=other["username"]))
     return redirect(url_for("chat_list"))
 
-
-# ---------- Каналы ----------
 
 @app.route("/channels")
 @login_required
