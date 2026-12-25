@@ -297,6 +297,9 @@
   </form>
   <a class="btn" href="{{ url_for('channels') }}" title="Каналы">📢</a>
   <a class="btn" href="{{ url_for('shop') }}" title="Магазин">🛍</a>
+  {% if me.is_admin %}
+  <a class="btn" href="{{ url_for('admin_panel') }}" title="Админ">🛡</a>
+  {% endif %}
   <button class="btn" onclick="toggleTheme()" title="Тема">🌓</button>
   {% else %}
   <a href="{{ url_for('login') }}">Вход</a>
