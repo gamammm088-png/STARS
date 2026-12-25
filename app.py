@@ -147,25 +147,33 @@ CREATE TABLE IF NOT EXISTS channel_posts (
 );
 """
 
+# Обычные и лимитные подарки (лимитные — с max_supply > 0)
 GIFTS = [
-    ("heart",   "Сердечко",   "❤️", 15,   "common",    "Heart",   "Glow",    "red",    "Тёплое сердечко для близких", 0),
-    ("duck",    "Утка",       "🦆", 25,   "common",    "Duck",    "Stars",   "black",  "Резиновая утка-талисман", 0),
-    ("rose",    "Роза",       "🌹", 35,   "common",    "Rose",    "Neon",    "pink",   "Красная роза с неоновой подсветкой", 0),
-    ("bear",    "Мишка",      "🐻", 40,   "common",    "Bear",    "Honey",   "brown",  "Плюшевый мишка-друг", 0),
-    ("cake",    "Тортик",     "🎂", 50,   "common",    "Cake",    "Candle",  "yellow", "Праздничный торт со свечой", 0),
-    ("tree",    "Ёлка",       "🎄", 60,   "rare",      "Tree",    "Snow",    "green",  "Новогодняя ёлка с гирляндами", 0),
-    ("fire",    "Огонь",      "🔥", 80,   "rare",      "Flame",   "Sparks",  "red",    "Пламя с искрами", 0),
-    ("star",    "Звезда",     "⭐", 100,  "rare",      "Star",    "Prism",   "blue",   "Сияющая звезда", 0),
-    ("moon",    "Луна",       "🌙", 120,  "rare",      "Moon",    "Crater",  "purple", "Лунный серп с кратерами", 0),
-    ("sun",     "Солнце",     "☀️", 140,  "epic",      "Sun",     "Rays",    "orange", "Солнце с лучами", 0),
-    ("crown",   "Корона",     "👑", 150,  "epic",      "Crown",   "Royal",   "gold",   "Королевская корона", 0),
-    ("diamond", "Алмаз",      "💎", 500,  "epic",      "Diamond", "Prism",   "cyan",   "Огранённый алмаз", 111),
-    ("rocket",  "Ракета",     "🚀", 600,  "epic",      "Rocket",  "Flame",   "black",  "Космическая ракета", 77),
-    ("trophy",  "Кубок",      "🏆", 800,  "legendary", "Trophy",  "Gold",    "gold",   "Кубок победителя", 50),
-    ("ring",    "Кольцо",     "💍", 900,  "legendary", "Ring",    "Shine",   "silver", "Кольцо с бриллиантом", 33),
-    ("unicorn", "Единорог",   "🦄", 1200, "legendary", "Unicorn", "Rainbow", "pink",   "Волшебный единорог", 11),
-    ("phoenix", "Феникс",     "🔥", 1500, "legendary", "Phoenix", "Ember",   "red",    "Огненный феникс", 5),
-    ("galaxy",  "Галактика",  "🌌", 2000, "legendary", "Galaxy",  "Nebula",  "black",  "Целая галактика в подарок", 3),
+    ("heart",    "Сердечко",    "❤️", 15,    "common",    "Heart",    "Glow",    "red",    "Тёплое сердечко для близких", 0),
+    ("duck",     "Утка",        "🦆", 25,    "common",    "Duck",     "Stars",   "black",  "Резиновая утка-талисман", 0),
+    ("rose",     "Роза",        "🌹", 35,    "common",    "Rose",     "Neon",    "pink",   "Красная роза с неоновой подсветкой", 0),
+    ("bear",     "Мишка",       "🐻", 40,    "common",    "Bear",     "Honey",   "brown",  "Плюшевый мишка-друг", 0),
+    ("cake",     "Тортик",      "🎂", 50,    "common",    "Cake",     "Candle",  "yellow", "Праздничный торт со свечой", 0),
+    ("tree",     "Ёлка",        "🎄", 60,    "rare",      "Tree",     "Snow",    "green",  "Новогодняя ёлка с гирляндами", 0),
+    ("fire",     "Огонь",       "🔥", 80,    "rare",      "Flame",    "Sparks",  "red",    "Пламя с искрами", 0),
+    ("star",     "Звезда",      "⭐", 100,   "rare",      "Star",     "Prism",   "blue",   "Сияющая звезда", 0),
+    ("moon",     "Луна",        "🌙", 120,   "rare",      "Moon",     "Crater",  "purple", "Лунный серп с кратерами", 0),
+    ("sun",      "Солнце",      "☀️", 140,   "epic",      "Sun",      "Rays",    "orange", "Солнце с лучами", 0),
+    ("crown",    "Корона",      "👑", 150,   "epic",      "Crown",    "Royal",   "gold",   "Королевская корона", 0),
+    ("diamond",  "Алмаз",       "💎", 500,   "epic",      "Diamond",  "Prism",   "cyan",   "Огранённый алмаз", 111),
+    ("rocket",   "Ракета",      "🚀", 600,   "epic",      "Rocket",   "Flame",   "black",  "Космическая ракета", 77),
+    ("trophy",   "Кубок",       "🏆", 800,   "legendary", "Trophy",   "Gold",    "gold",   "Кубок победителя", 50),
+    ("ring",     "Кольцо",      "💍", 900,   "legendary", "Ring",     "Shine",   "silver", "Кольцо с бриллиантом", 33),
+    ("unicorn",  "Единорог",    "🦄", 1200,  "legendary", "Unicorn",  "Rainbow", "pink",   "Волшебный единорог", 11),
+    ("phoenix",  "Феникс",      "🔥", 1500,  "legendary", "Phoenix",  "Ember",   "red",    "Огненный феникс", 5),
+    ("galaxy",   "Галактика",   "🌌", 2000,  "legendary", "Galaxy",   "Nebula",  "black",  "Целая галактика в подарок", 3),
+    # новые лимитные
+    ("nebula",   "Туманность",  "🌠", 2500,  "legendary", "Nebula",   "Stars",   "purple", "Космическая туманность", 10),
+    ("comet",    "Комета",      "☄️", 2800,  "legendary", "Comet",    "Tail",    "cyan",   "Летящая комета", 8),
+    ("supernova","Сверхновая",  "💥", 3200,  "legendary", "Supernova","Burst",   "orange", "Взрыв сверхновой", 5),
+    ("blackhole","Чёрная дыра", "🕳️", 3500,  "legendary", "Blackhole","Vortex",  "black",  "Затягивающая чёрная дыра", 4),
+    ("aurora",   "Аврора",      "🌌", 3000,  "legendary", "Aurora",   "Waves",   "green",  "Северное сияние", 6),
+    ("meteor",   "Метеорит",    "☄️", 2400,  "legendary", "Meteor",   "Crater",  "brown",  "Пылающий метеорит", 9),
 ]
 
 BG_STYLES = {
@@ -217,6 +225,13 @@ GIFT_SVGS = {
     "unicorn": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g16" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd0f0"/><stop offset="50%" stop-color="#c8a8ff"/><stop offset="100%" stop-color="#8ae8ff"/></linearGradient></defs><path d="M34 74 C26 60 30 44 44 36 L58 28 L54 42 C66 44 74 54 72 66 C70 76 58 82 46 80Z" fill="url(#g16)" stroke="#6a5a9a" stroke-width="3"/><path d="M58 28 L70 12 L64 30Z" fill="#ffd54a" stroke="#c98a00" stroke-width="2"/><circle cx="62" cy="46" r="2.5" fill="#222"/></svg>',
     "phoenix": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g17" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff0a8"/><stop offset="50%" stop-color="#ff7a2e"/><stop offset="100%" stop-color="#a81a0a"/></radialGradient></defs><path d="M50 14 C64 28 78 34 84 52 C74 48 66 50 60 58 C68 66 68 78 58 86 C56 74 52 70 50 70 C48 70 44 74 42 86 C32 78 32 66 40 58 C34 50 26 48 16 52 C22 34 36 28 50 14Z" fill="url(#g17)" stroke="#ffd0a0" stroke-width="2"/><circle cx="50" cy="46" r="6" fill="#fff6c8" opacity=".8"/></svg>',
     "galaxy": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g18" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff"/><stop offset="35%" stop-color="#b88aff"/><stop offset="100%" stop-color="#1a0a4a"/></radialGradient></defs><circle cx="50" cy="50" r="38" fill="url(#g18)" stroke="#8a6aff" stroke-width="2"/><path d="M50 50 C36 44 28 52 30 60 C32 68 44 70 50 64 C58 56 66 50 62 42 C58 34 46 34 42 40" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/><circle cx="24" cy="26" r="1.5" fill="#fff"/><circle cx="78" cy="30" r="1.5" fill="#fff"/><circle cx="72" cy="76" r="1.5" fill="#fff"/></svg>',
+    # новые SVG для лимиток
+    "nebula": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g19" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff"/><stop offset="35%" stop-color="#d08aff"/><stop offset="100%" stop-color="#2a0a6a"/></radialGradient></defs><circle cx="50" cy="50" r="40" fill="url(#g19)" opacity=".9"/><circle cx="30" cy="30" r="2" fill="#fff"/><circle cx="70" cy="40" r="1.5" fill="#fff"/><circle cx="60" cy="70" r="2" fill="#fff"/><circle cx="40" cy="65" r="1" fill="#fff"/></svg>',
+    "comet": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g20" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="60%" stop-color="#6ad8ff"/><stop offset="100%" stop-color="#1a4a8a"/></linearGradient></defs><path d="M70 20 C84 34 80 58 58 78 C46 88 34 82 32 72 C28 60 40 50 50 40 C60 30 64 24 70 20Z" fill="url(#g20)" stroke="#bfeaff" stroke-width="3"/><path d="M70 20 L90 10" stroke="#fff" stroke-width="3"/><circle cx="62" cy="36" r="4" fill="#fff" opacity=".9"/></svg>',
+    "supernova": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g21" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff6a8"/><stop offset="50%" stop-color="#ff7a2e"/><stop offset="100%" stop-color="#a81a0a"/></radialGradient></defs><path d="M50 10 L56 40 L86 26 L64 50 L90 70 L58 60 L50 90 L42 60 L10 70 L36 50 L14 26 L44 40Z" fill="url(#g21)" stroke="#ffd0a0" stroke-width="2"/><circle cx="50" cy="50" r="10" fill="#fff" opacity=".8"/></svg>',
+    "blackhole": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g22" cx="50%" cy="50%"><stop offset="0%" stop-color="#000"/><stop offset="55%" stop-color="#3a0a6a"/><stop offset="100%" stop-color="#8a4aff"/></radialGradient></defs><circle cx="50" cy="50" r="38" fill="url(#g22)" stroke="#c0a0ff" stroke-width="3"/><circle cx="50" cy="50" r="18" fill="#000"/><circle cx="50" cy="50" r="28" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/></svg>',
+    "aurora": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g23" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8affd0"/><stop offset="50%" stop-color="#5ab8ff"/><stop offset="100%" stop-color="#8a5aff"/></linearGradient></defs><path d="M10 70 C30 20 50 80 70 30 C80 10 90 60 90 70 L90 90 L10 90Z" fill="url(#g23)" opacity=".9" stroke="#e0f0ff" stroke-width="2"/><circle cx="30" cy="30" r="1.5" fill="#fff"/><circle cx="70" cy="20" r="1.5" fill="#fff"/></svg>',
+    "meteor": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g24" cx="50%" cy="50%"><stop offset="0%" stop-color="#ffd08a"/><stop offset="60%" stop-color="#a84a0a"/><stop offset="100%" stop-color="#3a1a05"/></radialGradient></defs><circle cx="50" cy="52" r="26" fill="url(#g24)" stroke="#ffe0a0" stroke-width="3"/><path d="M74 26 L94 12" stroke="#ffb03a" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="44" r="4" fill="#3a1a05" opacity=".6"/><circle cx="58" cy="60" r="5" fill="#3a1a05" opacity=".6"/></svg>',
 }
 
 
@@ -490,7 +505,7 @@ def register():
             flash("Пароль минимум 6 символов.")
             return redirect(url_for("register"))
         if not phone:
-            flash("Укажи номер телефона (можно любой, например +7 999 123-45-67).")
+            flash("Укажи номер телефона.")
             return redirect(url_for("register"))
         db = get_db()
         try:
@@ -843,6 +858,8 @@ def send_message(chat_id):
         return redirect(url_for("chat_with", username=other["username"]))
     return redirect(url_for("chat_list"))
 
+
+# ---------- Каналы ----------
 
 @app.route("/channels")
 @login_required
