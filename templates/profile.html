@@ -1,70 +1,121 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="card">
-  <h2>@{{ user.username }}
-    {% if user.display_name %}<span class="muted">· {{ user.display_name }}</span>{% endif %}
-    {% if user.is_admin %}<span class="muted">· админ</span>{% endif %}
-  </h2>
-  <p class="muted">Подписчиков: {{ followers }} · Подписок: {{ following }} · Баланс: {{ user.stars_balance }} ⭐</p>
-  {% if me and me.id != user.id %}
-  <div class="row">
-    <form method="post" action="{{ url_for('toggle_follow', username=user.username) }}">
-      <button type="submit">{{ 'Отписаться' if is_following else 'Подписаться' }}</button>
-    </form>
-    <a href="{{ url_for('chat_with', username=user.username) }}"><button type="button">Написать</button></a>
+{% set bg = BG_STYLES.get(user.bg_theme, BG_STYLES['green']) %}
+<div class="tg-profile" style="background: {{ bg }};">
+  <div class="tg-profile-top">
+    <a href="{{ url_for('feed') }}" class="tg-back">←</a>
+    <span>⋮</span>
   </div>
+  <div class="tg-avatar">{{ user.avatar_emoji or (user.username[0]|upper) }}</div>
+  {% if user.is_admin %}<div class="tg-badge">Creator #{{ user.id }}</div>{% endif %}
+  <h1 class="tg-name">{{ user.display_name or user.username }}</h1>
+  <div class="tg-status">🛡️ {{ user.last_seen|last_seen }}</div>
+
+  <div class="tg-actions">
+    <a class="tg-action" href="{{ url_for('chat_with', username=user.username) }}">
+      <span>💬</span>Чат</a>
+    <a class="tg-action" href="#"><span>🔕</span>Звук</a>
+    <a class="tg-action" href="#"><span>📞</span>Звонок</a>
+    <a class="tg-action" href="#gifts"><span>🎁</span>Подарок</a>
+  </div>
+
+  <div class="tg-card">
+    <div><strong>{{ user.display_name or user.username }}</strong></div>
+    <div class="tg-label">Телефон</div>
+    <div>{{ user.phone or "не указан" }}</div>
+    <div class="tg-label">О себе</div>
+    <div>{{ user.bio or "—" }}</div>
+    <div class="tg-label">Имя пользователя</div>
+    <div>@{{ user.username }}</div>
+    <div class="tg-label">День рождения</div>
+    <div>{{ user.birth_date or "—" }}</div>
+    <div class="tg-label">Часы работы</div>
+    <div>{{ user.work_hours or "—" }}</div>
+  </div>
+
+  {% if me and me.id == user.id %}
+    <a class="tg-btn" href="{{ url_for('settings') }}">✏️ Изменить</a>
+  {% elif me %}
+    <div class="row" style="justify-content:center;gap:8px;padding:8px 12px;">
+      <form method="post" action="{{ url_for('toggle_follow', username=user.username) }}">
+        <button class="tg-btn small">{{ 'Отписаться' if is_following else 'Подписаться' }}</button>
+      </form>
+      <a class="tg-btn small" href="{{ url_for('chat_with', username=user.username) }}">Написать</a>
+    </div>
   {% endif %}
 </div>
 
-<div class="card">
+<div class="tabs">
+  <a class="active" href="#posts">Публикации</a>
+  <a href="#gifts">Подарки</a>
+  <a href="#about">Инфо</a>
+</div>
+
+<div id="gifts" class="card">
   <h3>🎁 Подарки</h3>
   {% if gifts %}
-    {% for g in gifts %}
-      <div class="row">
-        <span style="font-size:1.5rem">{{ g.emoji }}</span>
-        <span>{{ g.name }}</span>
-        {% if g.serial_no and g.max_supply %}
-          <span class="muted rarity-{{ g.rarity }}">#{{ g.serial_no }}/{{ g.max_supply }}</span>
-        {% else %}
-          <span class="muted rarity-{{ g.rarity }}">{{ g.rarity }}</span>
-        {% endif %}
-        <span class="muted">{{ g.price }} ⭐</span>
-        {% if g.from_username %}<span class="muted">от @{{ g.from_username }}</span>{% endif %}
-        <span class="muted">{{ g.created_at|fmt_time }}</span>
-      </div>
-    {% endfor %}
+    <div class="gift-grid">
+      {% for g in gifts %}
+        <div class="gift-card" style="background: {{ BG_STYLES.get(g.bg_style, BG_STYLES['black']) }};"
+             onclick="openGift('{{ g.emoji }}','{{ g.name }}','{{ g.model }}','{{ g.pattern }}','{{ g.bg_style }}','{{ g.max_supply }}','{{ g.serial_no }}','{{ g.description|e }}')">
+          <div class="gift-emoji">{{ g.emoji }}</div>
+          <div class="gift-name">{{ g.name }}</div>
+          {% if g.serial_no and g.max_supply %}<div class="muted">#{{ g.serial_no }}/{{ g.max_supply }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
   {% else %}
     <p class="muted">Подарков нет.</p>
   {% endif %}
-  {% if me and me.id != user.id %}
-  <p class="muted">Подарить:</p>
-  <div class="row">
-    {% for g in gift_catalog %}
-      {% set left = g.max_supply - g.sold if g.max_supply else 1 %}
-      {% if left > 0 %}
-      <form method="post" action="{{ url_for('send_gift', username=user.username, gift_id=g.id) }}">
-        <button type="submit" title="{{ g.name }} — {{ g.price }} ⭐{% if g.max_supply %} ({{ g.sold }}/{{ g.max_supply }}){% endif %}">
-          {{ g.emoji }} {{ g.price }}⭐{% if g.max_supply %} · {{ g.sold }}/{{ g.max_supply }}{% endif %}
-        </button>
-      </form>
-      {% endif %}
-    {% endfor %}
-  </div>
-  {% endif %}
 </div>
 
-{% for p in posts %}
-  <div class="card">
-    <span class="muted">{{ p.created_at|fmt_time }}</span>
-    <p>{{ p.content }}</p>
-    <div class="row">
-      <form method="post" action="{{ url_for('toggle_like', post_id=p.id) }}">
-        <button type="submit">{{ '❤️' if p.liked else '🤍' }} {{ p.likes_count }}</button>
-      </form>
-      <a href="{{ url_for('post_detail', post_id=p.id) }}">💬 {{ p.comments_count }}</a>
+<div id="posts" class="card">
+  <h3>Публикации</h3>
+  {% for p in posts %}
+    <div class="post">
+      <span class="muted">{{ p.created_at|fmt_time }}</span>
+      <p>{{ p.content }}</p>
+      <div class="row">
+        <form method="post" action="{{ url_for('toggle_like', post_id=p.id) }}">
+          <button class="btn ghost small">{{ '❤️' if p.liked else '🤍' }} {{ p.likes_count }}</button>
+        </form>
+        <a href="{{ url_for('post_detail', post_id=p.id) }}">💬 {{ p.comments_count }}</a>
+      </div>
     </div>
+  {% else %}
+    <p class="muted">Постов пока нет.</p>
+  {% endfor %}
+</div>
+
+<div id="giftModal" class="modal" onclick="if(event.target===this)closeGift()">
+  <div class="modal-card">
+    <div id="giftPreview" class="gift-preview">
+      <div id="giftBig" class="gift-big"></div>
+    </div>
+    <h2 id="giftTitle"></h2>
+    <p id="giftDesc" class="muted"></p>
+    <div class="gift-meta">
+      <div><span>Модель</span><strong id="giftModel"></strong></div>
+      <div><span>Узор</span><strong id="giftPattern"></strong></div>
+      <div><span>Фон</span><strong id="giftBg"></strong></div>
+      <div><span>Тираж</span><strong id="giftSupply"></strong></div>
+    </div>
+    <button class="btn block" onclick="closeGift()">ОК</button>
   </div>
-{% else %}
-  <p class="muted">Постов пока нет.</p>
-{% endfor %}
+</div>
+
+<script>
+function openGift(emoji, name, model, pattern, bg, supply, serial, desc) {
+  document.getElementById('giftBig').textContent = emoji;
+  document.getElementById('giftTitle').textContent = name + (serial && supply ? ` #${serial}/${supply}` : '');
+  document.getElementById('giftDesc').textContent = desc || '—';
+  document.getElementById('giftModel').textContent = model || '—';
+  document.getElementById('giftPattern').textContent = pattern || '—';
+  const map = {black:'Черный',red:'Красный',green:'Лес',pink:'Розовый',purple:'Фиолетовый',blue:'Синий',gold:'Золото',silver:'Серебро',brown:'Дерево',yellow:'Жёлтый',orange:'Апельсин',cyan:'Циан'};
+  document.getElementById('giftBg').textContent = map[bg] || bg || '—';
+  document.getElementById('giftSupply').textContent = supply ? `${serial}/${supply}` : '∞';
+  document.getElementById('giftModal').style.display = 'flex';
+}
+function closeGift() { document.getElementById('giftModal').style.display = 'none'; }
+</script>
 {% endblock %}
