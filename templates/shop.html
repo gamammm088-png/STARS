@@ -6,8 +6,12 @@
 </div>
 {% for g in gifts %}
   <div class="card row">
-    <div class="gift-card" style="width:110px;flex-shrink:0;background: {{ BG_PATTERNS.get(g.bg_style, '') }}, {{ BG_STYLES.get(g.bg_style, BG_STYLES['black']) }};"
-         onclick="openGift('{{ GIFT_SVGS.get(g.code, '')|e }}','{{ g.name }}','{{ g.model }}','{{ g.pattern }}','{{ g.bg_style }}','{{ g.max_supply }}','{{ g.sold }}','{{ g.description|e }}')">
+    <div class="gift-card"
+         style="width:110px;flex-shrink:0;background: {{ BG_PATTERNS.get(g.bg_style, '') }}, {{ BG_STYLES.get(g.bg_style, BG_STYLES['black']) }};"
+         onclick="openGift('{{ GIFT_SVGS.get(g.code, '')|e }}','{{ g.name }}','{{ g.model }}','{{ g.pattern }}','{{ g.bg_style }}','{{ g.max_supply }}','{{ g.sold }}','{{ g.description|e }}','{{ g.code }}')">
+      {% if g.code in LIMITED_CODES %}
+        <div class="snow-bg"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      {% endif %}
       <span class="gift-svg">{{ GIFT_SVGS.get(g.code, '')|safe }}</span>
       <div class="gift-name">{{ g.name }}</div>
     </div>
@@ -34,6 +38,9 @@
   <div class="modal-card">
     <div id="giftPreview" class="gift-preview">
       <div id="giftBig" class="gift-big"></div>
+      <div id="giftSnow" class="snow-bg" style="display:none;">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
     </div>
     <h2 id="giftTitle"></h2>
     <p id="giftDesc" class="muted"></p>
@@ -47,17 +54,28 @@
   </div>
 </div>
 <script>
-function openGift(svg, name, model, pattern, bg, supply, sold, desc) {
-  document.getElementById('giftBig').innerHTML = svg;
+const LIMITED = {{ LIMITED_CODES|list|tojson }};
+function openGift(svg, name, model, pattern, bg, supply, sold, desc, code) {
+  const big = document.getElementById('giftBig');
+  const snow = document.getElementById('giftSnow');
+  const preview = document.getElementById('giftPreview');
+  big.innerHTML = svg;
+  big.classList.add('gift-modal-anim');
+  preview.classList.toggle('gift-glow', LIMITED.includes(code));
+  snow.style.display = LIMITED.includes(code) ? 'block' : 'none';
   document.getElementById('giftTitle').textContent = name + (supply ? ` (${sold}/${supply})` : '');
   document.getElementById('giftDesc').textContent = desc || '—';
   document.getElementById('giftModel').textContent = model || '—';
   document.getElementById('giftPattern').textContent = pattern || '—';
-  const map = {black:'Черный',red:'Красный',green:'Лес',pink:'Розовый',purple:'Фиолетовый',blue:'Синий',gold:'Золото',silver:'Серебро',brown:'Дерево',yellow:'Жёлтый',orange:'Апельсин',cyan:'Циан'};
+  const map = {black:'Чёрный',red:'Красный',green:'Лес',pink:'Розовый',purple:'Фиолетовый',blue:'Синий',gold:'Золото',silver:'Серебро',brown:'Дерево',yellow:'Жёлтый',orange:'Оранжевый',cyan:'Циан'};
   document.getElementById('giftBg').textContent = map[bg] || bg || '—';
   document.getElementById('giftSupply').textContent = supply ? `${sold}/${supply}` : '∞';
   document.getElementById('giftModal').style.display = 'flex';
+  setTimeout(() => big.classList.remove('gift-modal-anim'), 600);
 }
-function closeGift() { document.getElementById('giftModal').style.display = 'none'; }
+function closeGift() {
+  document.getElementById('giftModal').style.display = 'none';
+  document.getElementById('giftBig').classList.remove('gift-modal-anim');
+}
 </script>
 {% endblock %}
