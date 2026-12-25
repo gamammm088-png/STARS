@@ -2,7 +2,7 @@ import os
 import sys
 import base64
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 from flask import Flask, g, render_template, request, redirect, url_for, session, flash, abort
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -18,6 +18,7 @@ DB_PATH = os.path.join(_DATA_DIR, "stars.db")
 
 app = Flask(__name__, template_folder=resource_path("templates"))
 app.secret_key = os.environ.get("SECRET_KEY", "stars-secret-key-change-me")
+app.permanent_session_lifetime = timedelta(days=30)
 
 ADMIN_USERNAME = "roma"
 ADMIN_PASSWORD = "3322ROMAS@@!R22"
@@ -145,6 +146,15 @@ CREATE TABLE IF NOT EXISTS channel_posts (
     content TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS login_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    username TEXT NOT NULL,
+    action TEXT NOT NULL,
+    ip TEXT DEFAULT '',
+    user_agent TEXT DEFAULT '',
+    created_at TEXT NOT NULL
+);
 """
 
 GIFTS = [
@@ -268,6 +278,8 @@ def init_db():
     add_col("gifts", "max_supply", "ALTER TABLE gifts ADD COLUMN max_supply INTEGER NOT NULL DEFAULT 0")
     add_col("user_gifts", "serial_no", "ALTER TABLE user_gifts ADD COLUMN serial_no INTEGER NOT NULL DEFAULT 0")
     add_col("messages", "gift_id", "ALTER TABLE messages ADD COLUMN gift_id INTEGER")
+    add_col("channels", "description", "ALTER TABLE channels ADD COLUMN description TEXT DEFAULT ''")
+    add_col("channels", "created_at", "ALTER TABLE channels ADD COLUMN created_at TEXT DEFAULT ''")
 
     for code, name, emoji, price, rarity, model, pattern, bg, desc, supply in GIFTS:
         row = conn.execute("SELECT id FROM gifts WHERE code = ?", (code,)).fetchone()
@@ -316,10 +328,18 @@ def current_user():
     uid = session.get("user_id")
     if not uid:
         return None
-    u = get_db().execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+    db = get_db()
+    u = db.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
     if u:
-        get_db().execute("UPDATE users SET last_seen = ? WHERE id = ?", (now(), uid))
-        get_db().commit()
+        last = u["last_seen"] or ""
+        try:
+            dt = datetime.strptime(last, "%Y-%m-%d %H:%M:%S")
+            need_update = (datetime.now() - dt).total_seconds() > 60
+        except ValueError:
+            need_update = True
+        if need_update:
+            db.execute("UPDATE users SET last_seen = ? WHERE id = ?", (now(), uid))
+            db.commit()
     return u
 
 
@@ -368,6 +388,21 @@ def next_serial(db, gift_id, max_supply):
     if used >= max_supply:
         return None
     return used + 1
+
+
+def log_auth(db, user_id, username, action):
+    try:
+        db.execute(
+            "INSERT INTO login_logs (user_id, username, action, ip, user_agent, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (user_id, username, action,
+             request.remote_addr or "",
+             (request.headers.get("User-Agent") or "")[:200],
+             now()),
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
 
 
 @app.context_processor
@@ -453,7 +488,7 @@ def bot_reply(db, chat_id, bot_id, text):
 @app.route("/search")
 @login_required
 def search():
-    q = (request.args.get("q") or "").strip()
+    q = (request.args.get("q") or "").strip().lstrip("@")
     db = get_db()
     users = []
     posts = []
@@ -506,9 +541,9 @@ def feed():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "")
-        phone = request.form.get("phone", "").strip()
+        username = (request.form.get("username") or "").strip()
+        password = request.form.get("password") or ""
+        phone = (request.form.get("phone") or "").strip()
         if not (3 <= len(username) <= 30) or not username.replace("_", "").isalnum():
             flash("Имя: 3–30 символов, буквы/цифры/подчёркивание.")
             return redirect(url_for("register"))
@@ -539,26 +574,44 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "")
-        user = get_db().execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+        username = (request.form.get("username") or "").strip()
+        password = request.form.get("password") or ""
+        db = get_db()
+        user = db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
         if user and check_password_hash(user["password_hash"], password):
             session["user_id"] = user["id"]
+            session.permanent = True
+            log_auth(db, user["id"], user["username"], "login")
             return redirect(url_for("feed"))
+        log_auth(db, None, username, "login_failed")
         flash("Неверный логин или пароль.")
     return render_template("login.html")
 
 
 @app.route("/logout")
 def logout():
+    db = get_db()
+    uid = session.get("user_id")
+    if uid:
+        u = db.execute("SELECT username FROM users WHERE id = ?", (uid,)).fetchone()
+        if u:
+            log_auth(db, uid, u["username"], "logout")
     session.clear()
     return redirect(url_for("login"))
+
+
+@app.route("/auth/logs")
+@admin_required
+def auth_logs():
+    db = get_db()
+    rows = db.execute("SELECT * FROM login_logs ORDER BY id DESC LIMIT 200").fetchall()
+    return render_template("auth_logs.html", rows=rows)
 
 
 @app.route("/post", methods=["POST"])
 @login_required
 def create_post():
-    content = request.form.get("content", "").strip()
+    content = (request.form.get("content") or "").strip()
     if content and len(content) <= 1000:
         db = get_db()
         db.execute("INSERT INTO posts (user_id, content, created_at) VALUES (?, ?, ?)",
@@ -594,7 +647,7 @@ def post_detail(post_id):
     if not post:
         abort(404)
     if request.method == "POST":
-        content = request.form.get("content", "").strip()
+        content = (request.form.get("content") or "").strip()
         if content:
             db.execute("INSERT INTO comments (user_id, post_id, content, created_at) VALUES (?, ?, ?, ?)",
                        (session["user_id"], post_id, content, now()))
@@ -862,7 +915,7 @@ def send_message(chat_id):
     chat = db.execute("SELECT * FROM chats WHERE id = ?", (chat_id,)).fetchone()
     if not chat or session["user_id"] not in (chat["user_a"], chat["user_b"]):
         abort(404)
-    content = request.form.get("content", "").strip()
+    content = (request.form.get("content") or "").strip()
     if content:
         db.execute("INSERT INTO messages (chat_id, sender_id, content, created_at) VALUES (?, ?, ?, ?)",
                    (chat_id, session["user_id"], content, now()))
@@ -899,15 +952,20 @@ def channels():
 @login_required
 def create_channel():
     if request.method == "POST":
-        name = request.form.get("name", "").strip().lstrip("@")
-        title = request.form.get("title", "").strip()
-        desc = request.form.get("description", "").strip()
-        if not (3 <= len(name) <= 32) or not name.replace("_", "").isalnum():
-            flash("Имя канала: 3–32 символа, буквы/цифры/подчёркивание.")
+        name = (request.form.get("name") or "").strip().lstrip("@").lower()
+        title = (request.form.get("title") or "").strip()
+        desc = (request.form.get("description") or "").strip()
+
+        if not (3 <= len(name) <= 32):
+            flash("Имя канала: 3–32 символа.")
+            return redirect(url_for("create_channel"))
+        if not name.replace("_", "").isalnum() or not name.isascii():
+            flash("Имя канала: только латиница, цифры и подчёркивание.")
             return redirect(url_for("create_channel"))
         if not title:
             flash("Название канала обязательно.")
             return redirect(url_for("create_channel"))
+
         db = get_db()
         try:
             cur = db.execute(
@@ -921,8 +979,14 @@ def create_channel():
             flash("Канал создан.")
             return redirect(url_for("channel_view", name=name))
         except sqlite3.IntegrityError:
+            db.rollback()
             flash("Имя канала уже занято.")
             return redirect(url_for("create_channel"))
+        except Exception as e:
+            db.rollback()
+            flash(f"Ошибка создания канала: {e}")
+            return redirect(url_for("create_channel"))
+
     return render_template("channel_create.html")
 
 
@@ -945,7 +1009,8 @@ def channel_view(name):
     members = db.execute("SELECT COUNT(*) FROM channel_members WHERE channel_id = ?", (ch["id"],)).fetchone()[0]
     joined = db.execute("SELECT 1 FROM channel_members WHERE channel_id = ? AND user_id = ?",
                         (ch["id"], session["user_id"])).fetchone() is not None
-    return render_template("channel.html", ch=ch, posts=posts, members=members, joined=joined)
+    can_post = (ch["owner_id"] == session["user_id"]) or (current_user()["is_admin"] == 1)
+    return render_template("channel.html", ch=ch, posts=posts, members=members, joined=joined, can_post=can_post)
 
 
 @app.route("/c/<name>/join", methods=["POST"])
@@ -976,7 +1041,7 @@ def channel_post(name):
         abort(404)
     if ch["owner_id"] != session["user_id"] and not current_user()["is_admin"]:
         abort(403)
-    content = request.form.get("content", "").strip()
+    content = (request.form.get("content") or "").strip()
     if content:
         db.execute("INSERT INTO channel_posts (channel_id, user_id, content, created_at) VALUES (?, ?, ?, ?)",
                    (ch["id"], session["user_id"], content, now()))
@@ -1035,7 +1100,7 @@ def admin_panel():
 @admin_required
 def admin_give():
     db = get_db()
-    username = request.form.get("username", "").strip()
+    username = (request.form.get("username") or "").strip()
     try:
         amount = int(request.form.get("amount", "0"))
     except ValueError:
