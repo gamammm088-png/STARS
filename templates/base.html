@@ -3,115 +3,278 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e0e16">
+<meta name="theme-color" content="#17212b">
 <title>STARS</title>
 <link rel="manifest" href="/manifest.json">
 <style>
   :root {
-    --bg: #0e0e16;
-    --card: #1a1a28;
-    --text: #eaeaf2;
-    --muted: #8a8aa0;
-    --accent: #4a6cff;
-    --border: #2c2c40;
-    --msg: #232a52;
-    --msg-me: #3a5bff;
+    --bg: #0e1621;
+    --header: #17212b;
+    --card: #1e2a36;
+    --card2: #253340;
+    --text: #ffffff;
+    --muted: #7d8e9e;
+    --accent: #5eb5f7;
+    --blue: #2ea6ff;
+    --border: #2b3a47;
+    --msg-me: #2b5278;
+    --msg-other: #182533;
+    --green: #4dcd5e;
+    --red: #ef5b5b;
   }
   html[data-theme="light"] {
-    --bg: #f4f6fb;
+    --bg: #eef3f8;
+    --header: #ffffff;
     --card: #ffffff;
-    --text: #1a1a28;
-    --muted: #6b6b80;
-    --accent: #4a6cff;
-    --border: #d6d9e6;
-    --msg: #dfe6ff;
-    --msg-me: #4a6cff;
+    --card2: #f2f6fa;
+    --text: #141c24;
+    --muted: #6c7a89;
+    --accent: #2b7de9;
+    --blue: #2b7de9;
+    --border: #dbe3ec;
+    --msg-me: #d6ebff;
+    --msg-other: #ffffff;
   }
-  * { box-sizing: border-box; }
-  html, body { transition: background .3s ease, color .3s ease; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; }
   body {
-    font-family: system-ui, -apple-system, sans-serif;
-    max-width: 760px; margin: 0 auto;
-    padding: 1rem;
-    padding-top: calc(1rem + env(safe-area-inset-top));
-    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
-    background: var(--bg); color: var(--text);
-    animation: fadeIn .35s ease;
+    margin: 0 auto;
+    max-width: 520px;
     min-height: 100dvh;
+    padding: 0 0 78px 0;
+    font-family: -apple-system, system-ui, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    transition: background .3s ease, color .3s ease;
   }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  a { color: var(--accent); text-decoration: none; transition: opacity .2s; }
-  a:hover { opacity: .75; }
+  a { color: var(--accent); text-decoration: none; }
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 10px;
+    height: 54px; padding: 0 14px;
+    background: var(--header);
+    border-bottom: 1px solid var(--border);
+  }
+  .top .title { font-size: 18px; font-weight: 700; flex: 1; }
+  .top .btn {
+    background: none; border: none; color: var(--text);
+    font-size: 20px; padding: 6px; cursor: pointer;
+  }
   .card {
-    background: var(--card); border-radius: 14px; padding: 1rem; margin: .75rem 0;
-    transition: background .3s ease, transform .2s ease, box-shadow .2s ease;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 10px 12px;
   }
-  @media (hover: hover) {
-    .card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .card2 {
+    background: var(--card2);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 10px 12px;
   }
-  .muted { color: var(--muted); font-size: .85rem; }
-  input, textarea, button {
-    font: inherit; padding: .6rem .8rem; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--card); color: var(--text);
-    transition: background .2s ease, border-color .2s ease, transform .15s ease;
-    max-width: 100%;
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row.wrap { flex-wrap: wrap; }
+  .avatar {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: linear-gradient(135deg,#e8597a,#f39b6c);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #fff; font-size: 16px; flex-shrink: 0;
   }
-  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
-  button { cursor: pointer; background: var(--accent); color: #fff; border: none; }
-  button:hover:not(:disabled) { transform: translateY(-1px); }
-  button:active:not(:disabled) { transform: translateY(0); }
-  button:disabled { opacity: .45; cursor: not-allowed; }
-  .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
-  nav {
-    display: flex; gap: .75rem; align-items: center; margin-bottom: 1rem;
-    flex-wrap: wrap;
+  .avatar.lg { width: 84px; height: 84px; font-size: 30px; }
+  .avatar.sm { width: 36px; height: 36px; font-size: 13px; }
+  .tabs {
+    display: flex; gap: 6px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 4px;
+    margin: 10px 12px;
   }
-  .theme-btn { background: transparent; color: var(--text); border: 1px solid var(--border); padding: .35rem .6rem; }
-  .bubble { padding: .5rem .75rem; border-radius: 14px; margin: .35rem 0; max-width: 85%; word-wrap: break-word; }
-  .bubble.me { margin-left: auto; background: var(--msg-me); color: #fff; }
-  .bubble.other { background: var(--msg); }
+  .tabs a {
+    flex: 1; text-align: center; padding: 8px 6px;
+    border-radius: 10px; color: var(--muted);
+    font-weight: 600; font-size: 14px;
+  }
+  .tabs a.active { background: var(--card2); color: var(--blue); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px; padding: 10px 16px; border-radius: 10px;
+    background: var(--blue); color: #fff; border: none;
+    font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .btn.ghost { background: var(--card2); color: var(--text); }
+  .btn.danger { background: var(--red); }
+  .btn.block { width: 100%; }
+  .btn.small { padding: 6px 12px; font-size: 13px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  input, textarea, select {
+    width: 100%; font: inherit;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card2);
+    color: var(--text);
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--blue); }
+  textarea { resize: vertical; }
+  .card form p { margin: 8px 0; }
+  .bottom {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    max-width: 520px; margin: 0 auto;
+    display: flex; height: 62px;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--header);
+    border-top: 1px solid var(--border);
+    z-index: 30;
+  }
+  .bottom a {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px;
+    color: var(--muted); font-size: 11px; font-weight: 600;
+  }
+  .bottom a .ico { font-size: 21px; line-height: 1; }
+  .bottom a.active { color: var(--blue); }
+  .bubble {
+    padding: 8px 12px; border-radius: 14px; margin: 6px 0;
+    max-width: 82%; word-wrap: break-word; background: var(--msg-other);
+  }
+  .bubble.me { margin-left: auto; background: var(--msg-me); }
   .rarity-common { color: var(--muted); }
   .rarity-rare { color: #4aa3ff; }
   .rarity-epic { color: #b36bff; }
   .rarity-legendary { color: #ffb545; }
 
+  /* Профиль */
+  .tg-profile {
+    margin: 0;
+    padding: 16px 14px 20px;
+    border-radius: 0 0 22px 22px;
+    color: #fff;
+    text-align: center;
+  }
+  .tg-profile-top { display:flex; justify-content:space-between; font-size:22px; opacity:.85; }
+  .tg-back { color:#fff; text-decoration:none; }
+  .tg-avatar {
+    width: 92px; height: 92px; border-radius: 50%;
+    margin: 6px auto 8px;
+    background: #2b3a47;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 36px; font-weight: 700;
+    border: 2px solid rgba(255,255,255,.25);
+  }
+  .tg-badge {
+    display:inline-block; background: rgba(255,255,255,.16);
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; margin-bottom: 6px;
+  }
+  .tg-name { margin: 4px 0 2px; font-size: 22px; }
+  .tg-status { font-size: 13px; opacity: .85; }
+  .tg-actions { display:flex; gap:8px; margin: 14px 0 8px; }
+  .tg-action {
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+    background: rgba(255,255,255,.14); color:#fff; padding:10px 4px;
+    border-radius: 14px; text-decoration:none; font-size: 12px;
+  }
+  .tg-action span { font-size: 20px; }
+  .tg-card {
+    background: rgba(0,0,0,.28); border-radius: 16px;
+    padding: 14px; text-align:left; margin-top: 10px;
+  }
+  .tg-label { color: rgba(255,255,255,.65); font-size: 12px; margin-top: 10px; }
+  .tg-btn {
+    display:block; width:100%; margin-top: 12px;
+    background: rgba(255,255,255,.2); color:#fff; text-align:center;
+    padding: 11px; border-radius: 12px; text-decoration:none; border:none;
+  }
+  .tg-btn.small { padding: 7px 12px; width:auto; display:inline-block; }
+
+  .gift-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap:8px; }
+  .gift-card {
+    border-radius: 14px; padding: 10px 6px; text-align:center;
+    color:#fff; cursor:pointer; transition: transform .15s;
+  }
+  .gift-card:hover { transform: translateY(-2px); }
+  .gift-emoji { font-size: 30px; line-height: 1; }
+  .gift-name { font-size: 12px; margin-top: 4px; }
+
+  .modal {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.6);
+    z-index:100; align-items:center; justify-content:center; padding:16px;
+  }
+  .modal-card {
+    background: var(--card); border-radius: 20px; padding: 16px;
+    max-width: 420px; width: 100%;
+  }
+  .gift-preview { border-radius:16px; padding:22px; text-align:center; background: var(--card2); }
+  .gift-big { font-size: 64px; animation: bounce 1.4s infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .gift-meta { display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin:12px 0; }
+  .gift-meta div { background: var(--card2); border-radius:10px; padding:8px; }
+  .gift-meta span { display:block; color: var(--muted); font-size: 11px; }
+  .gift-meta strong { font-size: 13px; }
+
+  .gift-bubble { max-width: 70%; }
+  .gift-anim {
+    position:relative; border-radius:14px; padding:16px; text-align:center;
+    overflow:hidden; margin-bottom:6px;
+  }
+  .gift-float { font-size: 40px; animation: floatGift 2.2s ease-in-out infinite; }
+  @keyframes floatGift {
+    0%,100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-6px) rotate(3deg); }
+  }
+  .gift-sparkle {
+    position:absolute; font-size:16px; right:10px; top:8px;
+    animation: sparkle 1.5s infinite alternate;
+  }
+  @keyframes sparkle { from { opacity:.3; transform:scale(.9);} to {opacity:1; transform:scale(1.2);} }
+
   @media (max-width: 640px) {
-    body { padding: .75rem; padding-top: calc(.75rem + env(safe-area-inset-top)); }
-    nav { gap: .5rem; font-size: .9rem; }
     nav a { white-space: nowrap; }
     .card { padding: .85rem; border-radius: 12px; }
     input, textarea, button { font-size: 16px; }
     textarea { width: 100% !important; }
-    .row > form { flex: 1 1 auto; }
-    .row > form button { width: 100%; }
-    h2 { font-size: 1.2rem; }
   }
 </style>
 </head>
 <body>
-<nav>
-  <strong>⭐ STARS</strong>
+<nav class="top">
+  <strong class="title">⭐ STARS</strong>
   {% if me %}
     <a href="{{ url_for('feed') }}">Лента</a>
     <a href="{{ url_for('shop') }}">Магазин</a>
     <a href="{{ url_for('chat_list') }}">Чаты</a>
-    <a href="{{ url_for('chat_with', username='swill') }}">🤖 SWILL</a>
-    <a href="{{ url_for('transactions') }}">История</a>
+    <a href="{{ url_for('chat_with', username='swill') }}">🤖</a>
     {% if me.is_admin %}<a href="{{ url_for('admin_panel') }}">Админ</a>{% endif %}
-    <a href="{{ url_for('profile', username=me.username) }}">@{{ me.username }}</a>
     <span class="muted">{{ me.stars_balance }} ⭐</span>
     <a href="{{ url_for('logout') }}">Выйти</a>
   {% else %}
     <a href="{{ url_for('login') }}">Вход</a>
     <a href="{{ url_for('register') }}">Регистрация</a>
   {% endif %}
-  <button class="theme-btn" onclick="toggleTheme()" title="Тема">🌓</button>
+  <button class="btn" onclick="toggleTheme()" title="Тема">🌓</button>
 </nav>
 {% with msgs = get_flashed_messages() %}
   {% if msgs %}<div class="card">{% for m in msgs %}<div>{{ m }}</div>{% endfor %}</div>{% endif %}
 {% endwith %}
 {% block content %}{% endblock %}
+
+<div class="bottom">
+  <a href="{{ url_for('feed') }}" class="{{ 'active' if request.endpoint == 'feed' else '' }}">
+    <span class="ico">📝</span>Лента
+  </a>
+  <a href="{{ url_for('chat_list') }}" class="{{ 'active' if request.endpoint in ['chat_list','chat_with'] else '' }}">
+    <span class="ico">💬</span>Чаты
+  </a>
+  <a href="{{ url_for('shop') }}" class="{{ 'active' if request.endpoint == 'shop' else '' }}">
+    <span class="ico">🛍</span>Магазин
+  </a>
+  <a href="{{ url_for('profile', username=me.username) if me else url_for('login') }}"
+     class="{{ 'active' if request.endpoint == 'profile' else '' }}">
+    <span class="ico">👤</span>Профиль
+  </a>
+</div>
+
 <script>
   function toggleTheme() {
     const html = document.documentElement;
