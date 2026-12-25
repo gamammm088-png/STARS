@@ -3,7 +3,7 @@
 {% set bg = BG_STYLES.get(user.bg_theme, BG_STYLES['green']) %}
 <div class="tg-profile" style="background: {{ bg }};">
   <div class="tg-profile-top">
-    <a href="{{ url_for('feed') }}" class="tg-back">←</a>
+    <a href="{{ url_for('contacts') }}" class="tg-back">←</a>
     <span>⋮</span>
   </div>
   <div class="tg-avatar">{{ user.avatar_emoji or (user.username[0]|upper) }}</div>
@@ -48,7 +48,6 @@
 <div class="tabs">
   <a class="active" href="#posts">Публикации</a>
   <a href="#gifts">Подарки</a>
-  <a href="#about">Инфо</a>
 </div>
 
 <div id="gifts" class="card">
@@ -72,14 +71,14 @@
 <div id="posts" class="card">
   <h3>Публикации</h3>
   {% for p in posts %}
-    <div class="post">
+    <div style="border-bottom:1px solid var(--border);padding:10px 0;">
       <span class="muted">{{ p.created_at|fmt_time }}</span>
       <p>{{ p.content }}</p>
       <div class="row">
         <form method="post" action="{{ url_for('toggle_like', post_id=p.id) }}">
           <button class="btn ghost small">{{ '❤️' if p.liked else '🤍' }} {{ p.likes_count }}</button>
         </form>
-        <a href="{{ url_for('post_detail', post_id=p.id) }}">💬 {{ p.comments_count }}</a>
+        <a class="btn ghost small" href="{{ url_for('post_detail', post_id=p.id) }}">💬 {{ p.comments_count }}</a>
       </div>
     </div>
   {% else %}
