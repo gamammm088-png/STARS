@@ -3,7 +3,7 @@
 <div class="card">
   <form method="post" action="{{ url_for('create_post') }}">
     <textarea name="content" rows="3" maxlength="1000" placeholder="Что нового, {{ me.username }}?" style="width:100%"></textarea>
-    <button class="btn" type="submit">Опубликовать</button>
+    <button class="btn" type="submit" style="margin-top:8px;">Опубликовать</button>
   </form>
 </div>
 {% for p in posts %}
@@ -19,10 +19,10 @@
       <form method="post" action="{{ url_for('toggle_like', post_id=p.id) }}">
         <button class="btn ghost small">{{ '❤️' if p.liked else '🤍' }} {{ p.likes_count }}</button>
       </form>
-      <a href="{{ url_for('post_detail', post_id=p.id) }}">💬 {{ p.comments_count }}</a>
+      <a class="btn ghost small" href="{{ url_for('post_detail', post_id=p.id) }}">💬 {{ p.comments_count }}</a>
     </div>
   </div>
 {% else %}
-  <p class="muted">Пока пусто. Напиши первый пост!</p>
+  <div class="card"><p class="muted">Пока пусто. Напиши первый пост!</p></div>
 {% endfor %}
 {% endblock %}
