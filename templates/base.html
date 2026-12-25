@@ -42,14 +42,10 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0 auto;
-    max-width: 520px;
-    min-height: 100dvh;
+    margin: 0 auto; max-width: 520px; min-height: 100dvh;
     padding: 0 0 92px 0;
     font-family: -apple-system, system-ui, "Segoe UI", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 15px;
+    background: var(--bg); color: var(--text); font-size: 15px;
     transition: background .3s ease, color .3s ease;
   }
   a { color: var(--accent); text-decoration: none; }
@@ -66,15 +62,13 @@
   .top .title { font-size: 19px; font-weight: 800; flex-shrink: 0; }
   .top .search {
     flex: 1; display: flex; align-items: center;
-    background: var(--card2);
-    border-radius: var(--r-pill);
+    background: var(--card2); border-radius: var(--r-pill);
     padding: 0 12px; height: 38px;
   }
   .top .search input {
     background: transparent; border: none; padding: 0; height: 36px;
     box-shadow: none; font-size: 14px;
   }
-  .top .search input:focus { box-shadow: none; }
   .top .btn {
     background: var(--card2); border: none; color: var(--text);
     font-size: 18px; padding: 8px 12px; cursor: pointer;
@@ -82,10 +76,8 @@
   }
 
   .card {
-    background: var(--card);
-    border-radius: var(--r-xl);
-    padding: 16px 18px;
-    margin: 12px 10px;
+    background: var(--card); border-radius: var(--r-xl);
+    padding: 16px 18px; margin: 12px 10px;
     box-shadow: 0 6px 18px rgba(0,0,0,.12);
   }
   .card2 { background: var(--card2); border-radius: var(--r-lg); padding: 14px 16px; margin: 12px 10px; }
@@ -123,6 +115,7 @@
     transition: transform .15s ease, filter .2s ease;
   }
   .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn:active { transform: scale(.97); }
   .btn.ghost { background: var(--card2); color: var(--text); }
   .btn.danger { background: var(--red); }
   .btn.small { padding: 7px 14px; font-size: 13px; }
@@ -201,7 +194,10 @@
     flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
     background: rgba(255,255,255,.18); color:#fff; padding:11px 4px;
     border-radius: var(--r-md); text-decoration:none; font-size: 12px;
+    border: none; cursor: pointer; font-family: inherit;
+    transition: transform .15s ease, background .2s ease;
   }
+  .tg-action:hover { background: rgba(255,255,255,.28); transform: translateY(-2px); }
   .tg-action span { font-size: 21px; }
   .tg-card {
     background: rgba(0,0,0,.3); border-radius: var(--r-lg); padding: 16px;
@@ -212,7 +208,7 @@
     display:block; width:100%; margin-top: 14px;
     background: rgba(255,255,255,.22); color:#fff; text-align:center;
     padding: 12px; border-radius: var(--r-pill); text-decoration:none; border:none;
-    font-weight: 700;
+    font-weight: 700; cursor: pointer; font-family: inherit;
   }
   .tg-btn.small { padding: 8px 14px; width:auto; display:inline-block; margin-top: 0; }
 
@@ -220,7 +216,9 @@
   .gift-card {
     border-radius: var(--r-md); padding: 12px 8px; text-align:center;
     color:#fff; cursor:pointer; box-shadow: 0 4px 12px rgba(0,0,0,.18);
+    transition: transform .2s ease;
   }
+  .gift-card:hover { transform: scale(1.05); }
   .gift-emoji { font-size: 32px; line-height: 1; }
   .gift-name { font-size: 12px; margin-top: 6px; font-weight: 700; }
 
@@ -231,7 +229,9 @@
   .modal-card {
     background: var(--card); border-radius: var(--r-xl); padding: 18px;
     max-width: 420px; width: 100%;
+    animation: modalIn .25s ease;
   }
+  @keyframes modalIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
   .gift-preview { border-radius: var(--r-lg); padding: 24px; text-align:center; background: var(--card2); }
   .gift-big { font-size: 68px; animation: bounce 1.4s infinite; }
   @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
