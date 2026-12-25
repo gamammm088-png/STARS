@@ -1,5 +1,6 @@
 import os
 import sys
+import base64
 import sqlite3
 from datetime import datetime
 from flask import Flask, g, render_template, request, redirect, url_for, session, flash, abort
@@ -53,6 +54,7 @@ CREATE TABLE IF NOT EXISTS users (
     is_admin INTEGER NOT NULL DEFAULT 0,
     bg_theme TEXT DEFAULT 'green',
     avatar_emoji TEXT DEFAULT '',
+    avatar_data TEXT DEFAULT '',
     created_at TEXT NOT NULL,
     last_seen TEXT DEFAULT ''
 );
@@ -177,6 +179,7 @@ def init_db():
 
     add_col("users", "bg_theme", "ALTER TABLE users ADD COLUMN bg_theme TEXT DEFAULT 'green'")
     add_col("users", "avatar_emoji", "ALTER TABLE users ADD COLUMN avatar_emoji TEXT DEFAULT ''")
+    add_col("users", "avatar_data", "ALTER TABLE users ADD COLUMN avatar_data TEXT DEFAULT ''")
     add_col("users", "phone", "ALTER TABLE users ADD COLUMN phone TEXT DEFAULT ''")
     add_col("users", "birth_date", "ALTER TABLE users ADD COLUMN birth_date TEXT DEFAULT ''")
     add_col("users", "work_hours", "ALTER TABLE users ADD COLUMN work_hours TEXT DEFAULT ''")
@@ -407,7 +410,7 @@ def contacts():
 def feed():
     db = get_db()
     posts = db.execute("""
-        SELECT p.*, u.username, u.display_name, u.avatar_emoji,
+        SELECT p.*, u.username, u.display_name, u.avatar_emoji, u.avatar_data,
                (SELECT COUNT(*) FROM likes WHERE post_id = p.id) AS likes_count,
                (SELECT COUNT(*) FROM comments WHERE post_id = p.id) AS comments_count,
                EXISTS(SELECT 1 FROM likes WHERE post_id = p.id AND user_id = ?) AS liked
@@ -422,6 +425,7 @@ def register():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
+        phone = request.form.get("phone", "").strip()
         if not (3 <= len(username) <= 30) or not username.replace("_", "").isalnum():
             flash("Имя: 3–30 символов, буквы/цифры/подчёркивание.")
             return redirect(url_for("register"))
@@ -431,8 +435,8 @@ def register():
         db = get_db()
         try:
             cur = db.execute(
-                "INSERT INTO users (username, password_hash, stars_balance, created_at) VALUES (?, ?, ?, ?)",
-                (username, generate_password_hash(password), 100, now()),
+                "INSERT INTO users (username, password_hash, phone, stars_balance, created_at) VALUES (?, ?, ?, ?, ?)",
+                (username, generate_password_hash(password), phone, 100, now()),
             )
             uid = cur.lastrowid
             db.execute("INSERT INTO transactions (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)",
@@ -496,7 +500,7 @@ def toggle_like(post_id):
 def post_detail(post_id):
     db = get_db()
     post = db.execute("""
-        SELECT p.*, u.username, u.display_name,
+        SELECT p.*, u.username, u.display_name, u.avatar_data,
                (SELECT COUNT(*) FROM likes WHERE post_id = p.id) AS likes_count,
                EXISTS(SELECT 1 FROM likes WHERE post_id = p.id AND user_id = ?) AS liked
         FROM posts p JOIN users u ON u.id = p.user_id WHERE p.id = ?
@@ -525,7 +529,7 @@ def profile(username):
     if not user:
         abort(404)
     posts = db.execute("""
-        SELECT p.*, u.username, u.display_name,
+        SELECT p.*, u.username, u.display_name, u.avatar_data,
                (SELECT COUNT(*) FROM likes WHERE post_id = p.id) AS likes_count,
                (SELECT COUNT(*) FROM comments WHERE post_id = p.id) AS comments_count,
                EXISTS(SELECT 1 FROM likes WHERE post_id = p.id AND user_id = ?) AS liked
@@ -577,8 +581,30 @@ def toggle_follow(username):
 def settings():
     db = get_db()
     if request.method == "POST":
+        new_username = request.form.get("new_username", "").strip()
+        if new_username and new_username != current_user()["username"]:
+            if not (3 <= len(new_username) <= 30) or not new_username.replace("_", "").isalnum():
+                flash("Новый username: 3–30 символов, буквы/цифры/подчёркивание.")
+                return redirect(url_for("settings"))
+            exists = db.execute("SELECT id FROM users WHERE username = ? AND id != ?",
+                                (new_username, session["user_id"])).fetchone()
+            if exists:
+                flash("Этот username уже занят.")
+                return redirect(url_for("settings"))
+            db.execute("UPDATE users SET username = ? WHERE id = ?", (new_username, session["user_id"]))
+            db.commit()
+
+        avatar_data = current_user()["avatar_data"]
+        file = request.files.get("avatar_file")
+        if file and file.filename:
+            raw = file.read()
+            if len(raw) <= 2 * 1024 * 1024:
+                mime = file.mimetype or "image/png"
+                b64 = base64.b64encode(raw).decode()
+                avatar_data = f"data:{mime};base64,{b64}"
+
         db.execute(
-            "UPDATE users SET display_name=?, bio=?, phone=?, birth_date=?, work_hours=?, bg_theme=?, avatar_emoji=? WHERE id=?",
+            "UPDATE users SET display_name=?, bio=?, phone=?, birth_date=?, work_hours=?, bg_theme=?, avatar_emoji=?, avatar_data=? WHERE id=?",
             (
                 request.form.get("display_name", "").strip(),
                 request.form.get("bio", "").strip(),
@@ -587,6 +613,7 @@ def settings():
                 request.form.get("work_hours", "").strip(),
                 request.form.get("bg_theme", "green"),
                 request.form.get("avatar_emoji", "").strip()[:4],
+                avatar_data,
                 session["user_id"],
             ),
         )
