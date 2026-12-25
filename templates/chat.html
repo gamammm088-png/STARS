@@ -2,9 +2,14 @@
 {% block content %}
 <div class="card row">
   <a href="{{ url_for('chat_list') }}">←</a>
-  <strong>@{{ other.username }}</strong>
-  <span class="muted">{{ other.display_name }}</span>
+  <div class="avatar sm">{{ other.avatar_emoji or (other.username[0]|upper) }}</div>
+  <div style="flex:1">
+    <strong>@{{ other.username }}</strong>
+    <div class="muted">{{ other.last_seen|last_seen }}</div>
+  </div>
+  <a href="{{ url_for('profile', username=other.username) }}" class="btn ghost small">Профиль</a>
 </div>
+
 <div class="card">
   {% for m in messages %}
     {% if m.gift_id %}
@@ -26,10 +31,11 @@
     <p class="muted">Сообщений нет. Напиши первым.</p>
   {% endfor %}
 </div>
+
 <div class="card">
   <form method="post" action="{{ url_for('send_message', chat_id=chat.id) }}" class="row">
     <input name="content" placeholder="Сообщение..." style="flex:1" required>
-    <button class="btn">Отправить</button>
+    <button class="btn">➤</button>
   </form>
 </div>
 {% endblock %}
