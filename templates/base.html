@@ -11,7 +11,7 @@
     --bg: #0e1621; --header: #17212b; --card: #1e2a36; --card2: #253340;
     --text: #ffffff; --muted: #7d8e9e; --accent: #5eb5f7; --blue: #2ea6ff;
     --border: #2b3a47; --msg-me: #2b5278; --msg-other: #182533; --red: #ef5b5b;
-    --r-xl: 26px; --r-lg: 22px; --r-md: 18px; --r-sm: 14px; --r-pill: 999px;
+    --r-xl: 28px; --r-lg: 24px; --r-md: 20px; --r-sm: 16px; --r-pill: 999px;
   }
   html[data-theme="light"] {
     --bg: #eef3f8; --header: #ffffff; --card: #ffffff; --card2: #f2f6fa;
@@ -31,25 +31,29 @@
   .top {
     position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; gap: 8px;
-    height: 58px; padding: 0 14px; margin: 8px 10px 4px;
-    background: var(--header); border-radius: var(--r-lg);
+    height: 60px; padding: 0 14px; margin: 8px 10px 4px;
+    background: var(--header); border-radius: var(--r-pill);
     box-shadow: 0 4px 16px rgba(0,0,0,.18);
   }
-  .top .title { font-size: 19px; font-weight: 800; flex-shrink: 0; }
+  .top .title { font-size: 18px; font-weight: 800; flex-shrink: 0; }
   .top .search {
     flex: 1; display: flex; align-items: center;
     background: var(--card2); border-radius: var(--r-pill);
-    padding: 0 12px; height: 38px;
+    padding: 0 14px; height: 40px;
   }
   .top .search input {
-    background: transparent; border: none; padding: 0; height: 36px;
+    background: transparent; border: none; padding: 0; height: 38px;
     box-shadow: none; font-size: 14px;
   }
-  .top .btn {
-    background: var(--card2); border: none; color: var(--text);
-    font-size: 18px; padding: 8px 12px; cursor: pointer;
-    border-radius: var(--r-pill); flex-shrink: 0;
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--card2); color: var(--text);
+    border: none; cursor: pointer; flex-shrink: 0;
+    transition: transform .15s ease, background .2s ease;
   }
+  .icon-btn:hover { transform: translateY(-1px); background: #2f4050; }
+  .icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
   .card {
     background: var(--card); border-radius: var(--r-xl);
     padding: 16px 18px; margin: 12px 10px;
@@ -76,14 +80,14 @@
     box-shadow: 0 6px 18px rgba(0,0,0,.10);
   }
   .tabs a {
-    flex: 1; text-align: center; padding: 9px 8px;
+    flex: 1; text-align: center; padding: 10px 8px;
     border-radius: var(--r-pill); color: var(--muted);
     font-weight: 700; font-size: 14px;
   }
   .tabs a.active { background: var(--card2); color: var(--blue); }
   .btn {
     display: inline-flex; align-items: center; justify-content: center;
-    gap: 6px; padding: 11px 20px; border-radius: var(--r-pill);
+    gap: 6px; padding: 11px 22px; border-radius: var(--r-pill);
     background: var(--blue); color: #fff; border: none;
     font: inherit; font-weight: 700; cursor: pointer;
     transition: transform .15s ease, filter .2s ease;
@@ -96,7 +100,7 @@
   .btn.block { width: 100%; }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
   input, textarea, select {
-    width: 100%; font: inherit; padding: 13px 16px;
+    width: 100%; font: inherit; padding: 14px 18px;
     border-radius: var(--r-pill); border: 1.5px solid var(--border);
     background: var(--card2); color: var(--text);
   }
@@ -109,30 +113,33 @@
   .bottom {
     position: fixed; left: 10px; right: 10px; bottom: 10px;
     max-width: 500px; margin: 0 auto;
-    display: flex; height: 68px; padding: 6px;
+    display: flex; height: 70px; padding: 6px;
     padding-bottom: calc(6px + env(safe-area-inset-bottom));
-    background: var(--header); border-radius: var(--r-xl);
+    background: var(--header); border-radius: var(--r-pill);
     box-shadow: 0 -4px 24px rgba(0,0,0,.28); z-index: 30;
   }
   .bottom a {
     flex: 1; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 3px;
-    color: var(--muted); font-size: 11px; font-weight: 700;
-    border-radius: var(--r-md);
+    color: var(--muted); font-size: 10px; font-weight: 700;
+    border-radius: var(--r-pill);
   }
+  .bottom a svg { width: 22px; height: 22px; fill: currentColor; }
   .bottom a .ico { font-size: 22px; line-height: 1; }
   .bottom a.active { background: var(--card2); color: var(--blue); }
   .bubble {
-    padding: 10px 14px; border-radius: var(--r-lg); margin: 7px 0;
+    padding: 11px 15px; border-radius: var(--r-lg); margin: 7px 0;
     max-width: 82%; word-wrap: break-word; background: var(--msg-other);
     box-shadow: 0 2px 8px rgba(0,0,0,.12);
   }
-  .bubble.me { margin-left: auto; background: var(--msg-me); border-bottom-right-radius: 6px; }
-  .bubble.other { border-bottom-left-radius: 6px; }
+  .bubble.me { margin-left: auto; background: var(--msg-me); border-bottom-right-radius: 8px; }
+  .bubble.other { border-bottom-left-radius: 8px; }
   .rarity-common { color: var(--muted); }
   .rarity-rare { color: #4aa3ff; }
   .rarity-epic { color: #b36bff; }
   .rarity-legendary { color: #ffb545; }
+
+  /* Профиль */
   .tg-profile {
     margin: 10px 10px 0; padding: 16px 16px 22px;
     border-radius: var(--r-xl); color: #fff; text-align: center;
@@ -145,45 +152,43 @@
   }
   .tg-profile-top { display:flex; justify-content:space-between; font-size:22px; opacity:.9; position: relative; z-index: 1; }
   .tg-back { color:#fff; text-decoration:none; }
-  .tg-avatar-wrap { position: relative; width: 120px; height: 120px; margin: 8px auto 10px; z-index: 1; }
+  .tg-avatar-wrap { position: relative; width: 130px; height: 130px; margin: 8px auto 10px; z-index: 1; }
   .tg-avatar {
-    width: 96px; height: 96px; border-radius: 50%;
-    position: absolute; left: 12px; top: 12px;
+    width: 104px; height: 104px; border-radius: 50%;
+    position: absolute; left: 13px; top: 13px;
     background: rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center;
-    font-size: 38px; font-weight: 800; border: 3px solid rgba(255,255,255,.4);
+    font-size: 40px; font-weight: 800; border: 3px solid rgba(255,255,255,.45);
     backdrop-filter: blur(6px);
     overflow: hidden;
   }
   .tg-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-
-  .floating-gifts {
-    position: absolute; inset: 0; pointer-events: none;
-  }
+  .floating-gifts { position: absolute; inset: 0; pointer-events: none; }
   .floating-gift {
     position: absolute;
-    width: 28px; height: 28px; border-radius: 50%;
+    width: 30px; height: 30px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
     font-size: 16px;
     background: rgba(255,255,255,.18);
     border: 1px solid rgba(255,255,255,.35);
     box-shadow: 0 4px 10px rgba(0,0,0,.35);
     animation: orbit 4.5s ease-in-out infinite;
+    overflow: hidden;
   }
+  .floating-gift svg { width: 20px; height: 20px; }
   .floating-gift.g1 { left: 0; top: 10px; animation-delay: 0s; }
   .floating-gift.g2 { right: 0; top: 20px; animation-delay: .6s; }
   .floating-gift.g3 { left: 2px; bottom: 8px; animation-delay: 1.2s; }
   .floating-gift.g4 { right: 4px; bottom: 12px; animation-delay: 1.8s; }
-  .floating-gift.g5 { left: 44px; top: -6px; animation-delay: 2.2s; }
-  .floating-gift.g6 { right: 44px; top: -4px; animation-delay: 2.8s; }
-  .floating-gift.g7 { left: 44px; bottom: -6px; animation-delay: 3.2s; }
-  .floating-gift.g8 { right: 44px; bottom: -4px; animation-delay: 3.8s; }
+  .floating-gift.g5 { left: 48px; top: -6px; animation-delay: 2.2s; }
+  .floating-gift.g6 { right: 48px; top: -4px; animation-delay: 2.8s; }
+  .floating-gift.g7 { left: 48px; bottom: -6px; animation-delay: 3.2s; }
+  .floating-gift.g8 { right: 48px; bottom: -4px; animation-delay: 3.8s; }
   @keyframes orbit {
     0%,100% { transform: translateY(0) rotate(-6deg) scale(1); }
     50% { transform: translateY(-8px) rotate(6deg) scale(1.12); }
   }
-
   .tg-badge {
-    display:inline-block; background: rgba(0,0,0,.28); padding: 4px 12px;
+    display:inline-block; background: rgba(0,0,0,.28); padding: 4px 14px;
     border-radius: var(--r-pill); font-size: 12px; margin-bottom: 6px;
     position: relative; z-index: 1;
   }
@@ -192,13 +197,14 @@
   .tg-actions { display:flex; gap:8px; margin: 16px 0 8px; position: relative; z-index: 1; }
   .tg-action {
     flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
-    background: rgba(255,255,255,.18); color:#fff; padding:11px 4px;
+    background: rgba(255,255,255,.18); color:#fff; padding:12px 4px;
     border-radius: var(--r-md); text-decoration:none; font-size: 12px;
     border: none; cursor: pointer; font-family: inherit;
     transition: transform .15s ease, background .2s ease;
   }
   .tg-action:hover { background: rgba(255,255,255,.28); transform: translateY(-2px); }
   .tg-action span { font-size: 21px; }
+  .tg-action svg { width: 22px; height: 22px; fill: currentColor; }
   .tg-card {
     background: rgba(0,0,0,.3); border-radius: var(--r-lg); padding: 16px;
     text-align:left; margin-top: 12px; position: relative; z-index: 1;
@@ -212,35 +218,51 @@
   }
   .tg-btn.small { padding: 8px 14px; width:auto; display:inline-block; margin-top: 0; }
 
-  .gift-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap:12px; perspective: 800px; }
+  /* Подарки 3D + фон-узор */
+  .gift-grid {
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap:12px; perspective: 900px;
+  }
   .gift-card {
-    border-radius: var(--r-md); padding: 14px 8px; text-align:center;
-    color:#fff; cursor:pointer; position: relative;
-    box-shadow: 0 10px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.3);
+    position: relative;
+    border-radius: var(--r-md);
+    padding: 14px 8px 12px;
+    text-align:center;
+    color:#fff;
+    cursor:pointer;
+    overflow: hidden;
     transform-style: preserve-3d;
+    box-shadow: 0 12px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35);
     transition: transform .35s ease, box-shadow .35s ease;
     border: 1px solid rgba(255,255,255,.18);
+    background-size: cover;
   }
   .gift-card::before {
-    content:""; position:absolute; inset:0; border-radius:inherit;
-    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 55%);
+    content:""; position:absolute; inset:0;
+    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.4), transparent 55%);
     pointer-events:none;
+    z-index: 2;
   }
   .gift-card:hover {
     transform: rotateX(10deg) rotateY(-12deg) translateZ(12px) scale(1.04);
-    box-shadow: 0 18px 32px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.5);
+    box-shadow: 0 20px 36px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.5);
   }
-  .gift-emoji {
-    font-size: 36px; line-height: 1;
-    filter: drop-shadow(0 6px 10px rgba(0,0,0,.45));
-    animation: float3d 3s ease-in-out infinite;
-    transform: translateZ(20px);
+  .gift-svg {
+    width: 64px; height: 64px; margin: 0 auto;
+    display:block;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,.5));
+    animation: float3d 3.2s ease-in-out infinite;
+    transform: translateZ(22px);
+    position: relative; z-index: 3;
   }
   @keyframes float3d {
-    0%,100% { transform: translateZ(20px) rotateY(-8deg); }
-    50% { transform: translateZ(26px) rotateY(8deg); }
+    0%,100% { transform: translateZ(22px) rotateY(-10deg); }
+    50% { transform: translateZ(28px) rotateY(10deg); }
   }
-  .gift-name { font-size: 12px; margin-top: 8px; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+  .gift-name { font-size: 12px; margin-top: 8px; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,.6); position: relative; z-index: 3; }
+  .gift-sub { font-size: 11px; opacity: .85; position: relative; z-index: 3; }
+
+  /* Модалка */
   .modal {
     display:none; position:fixed; inset:0; background:rgba(0,0,0,.65);
     z-index:100; align-items:center; justify-content:center; padding:16px;
@@ -251,37 +273,42 @@
     animation: modalIn .25s ease;
   }
   @keyframes modalIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
-  .gift-preview { border-radius: var(--r-lg); padding: 24px; text-align:center; background: var(--card2); }
-  .gift-big { font-size: 68px; animation: bounce 1.4s infinite; filter: drop-shadow(0 10px 16px rgba(0,0,0,.45)); }
+  .gift-preview {
+    border-radius: var(--r-lg); padding: 26px; text-align:center;
+    background: var(--card2);
+    position: relative; overflow: hidden;
+  }
+  .gift-big { width: 110px; height: 110px; margin: 0 auto; animation: bounce 1.6s infinite; filter: drop-shadow(0 12px 18px rgba(0,0,0,.5)); }
   @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
   .gift-meta { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin:14px 0; }
   .gift-meta div { background: var(--card2); border-radius: var(--r-sm); padding:10px 12px; }
   .gift-meta span { display:block; color: var(--muted); font-size: 11px; }
   .gift-meta strong { font-size: 13px; }
-  .gift-bubble { max-width: 72%; }
+
+  /* Подарок в чате */
+  .gift-bubble { max-width: 74%; }
   .gift-anim {
-    position:relative; border-radius: var(--r-lg); padding:18px; text-align:center;
+    position:relative; border-radius: var(--r-lg); padding: 18px; text-align:center;
     overflow:hidden; margin-bottom:8px;
     box-shadow: 0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+    background-size: cover;
   }
-  .gift-float { font-size: 42px; animation: floatGift 2.2s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
-  @keyframes floatGift {
-    0%,100% { transform: translateY(0) rotate(-3deg); }
-    50% { transform: translateY(-6px) rotate(3deg); }
-  }
+  .gift-anim .gift-svg { width: 64px; height: 64px; }
   .gift-sparkle {
     position:absolute; font-size:16px; right:12px; top:10px;
     animation: sparkle 1.5s infinite alternate;
   }
   @keyframes sparkle { from { opacity:.3; transform:scale(.9);} to {opacity:1; transform:scale(1.25);} }
+
   .contact-item {
     display:flex; align-items:center; gap:12px;
-    padding: 10px 4px;
+    padding: 12px 6px;
     border-bottom: 1px solid var(--border);
   }
   .contact-item:last-child { border-bottom: none; }
   .contact-name { font-weight: 700; }
   .contact-sub { color: var(--muted); font-size: 13px; }
+
   @media (max-width: 640px) {
     .top { gap: 6px; font-size: 14px; }
     input, textarea, button { font-size: 16px; }
@@ -295,16 +322,24 @@
   <form class="search" method="get" action="{{ url_for('search') }}">
     <input type="search" name="q" placeholder="Поиск людей…" value="{{ request.args.get('q','') }}">
   </form>
-  <a class="btn" href="{{ url_for('channels') }}" title="Каналы">📢</a>
-  <a class="btn" href="{{ url_for('shop') }}" title="Магазин">🛍</a>
+  <a class="icon-btn" href="{{ url_for('channels') }}" title="Каналы">
+    <svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10H3zm14.5 2c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+  </a>
+  <a class="icon-btn" href="{{ url_for('shop') }}" title="Магазин">
+    <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+  </a>
   {% if me.is_admin %}
-  <a class="btn" href="{{ url_for('admin_panel') }}" title="Админ">🛡</a>
+  <a class="icon-btn" href="{{ url_for('admin_panel') }}" title="Админ">
+    <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+  </a>
   {% endif %}
-  <button class="btn" onclick="toggleTheme()" title="Тема">🌓</button>
+  <button class="icon-btn" onclick="toggleTheme()" title="Тема">
+    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+  </button>
   {% else %}
   <a href="{{ url_for('login') }}">Вход</a>
   <a href="{{ url_for('register') }}">Регистрация</a>
-  <button class="btn" onclick="toggleTheme()">🌓</button>
+  <button class="icon-btn" onclick="toggleTheme()">🌓</button>
   {% endif %}
 </nav>
 {% with msgs = get_flashed_messages() %}
@@ -313,20 +348,25 @@
 {% block content %}{% endblock %}
 <div class="bottom">
   <a href="{{ url_for('feed') }}" class="{{ 'active' if request.endpoint == 'feed' else '' }}">
-    <span class="ico">📝</span>Лента
+    <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+    Лента
   </a>
   <a href="{{ url_for('channels') }}" class="{{ 'active' if request.endpoint in ['channels','channel_view'] else '' }}">
-    <span class="ico">📢</span>Каналы
+    <svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10H3zm14.5 2c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+    Каналы
   </a>
   <a href="{{ url_for('chat_list') }}" class="{{ 'active' if request.endpoint in ['chat_list','chat_with'] else '' }}">
-    <span class="ico">💬</span>Чаты
+    <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+    Чаты
   </a>
   <a href="{{ url_for('shop') }}" class="{{ 'active' if request.endpoint == 'shop' else '' }}">
-    <span class="ico">🛍</span>Магазин
+    <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
+    Магазин
   </a>
   <a href="{{ url_for('profile', username=me.username) if me else url_for('login') }}"
      class="{{ 'active' if request.endpoint == 'profile' else '' }}">
-    <span class="ico">👤</span>Профиль
+    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+    Профиль
   </a>
 </div>
 <script>
