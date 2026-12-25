@@ -145,14 +145,43 @@
   }
   .tg-profile-top { display:flex; justify-content:space-between; font-size:22px; opacity:.9; position: relative; z-index: 1; }
   .tg-back { color:#fff; text-decoration:none; }
+  .tg-avatar-wrap { position: relative; width: 120px; height: 120px; margin: 8px auto 10px; z-index: 1; }
   .tg-avatar {
-    width: 96px; height: 96px; border-radius: 50%; margin: 8px auto 10px;
+    width: 96px; height: 96px; border-radius: 50%;
+    position: absolute; left: 12px; top: 12px;
     background: rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center;
     font-size: 38px; font-weight: 800; border: 3px solid rgba(255,255,255,.4);
-    backdrop-filter: blur(6px); position: relative; z-index: 1;
+    backdrop-filter: blur(6px);
     overflow: hidden;
   }
   .tg-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+  .floating-gifts {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .floating-gift {
+    position: absolute;
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.35);
+    box-shadow: 0 4px 10px rgba(0,0,0,.35);
+    animation: orbit 4.5s ease-in-out infinite;
+  }
+  .floating-gift.g1 { left: 0; top: 10px; animation-delay: 0s; }
+  .floating-gift.g2 { right: 0; top: 20px; animation-delay: .6s; }
+  .floating-gift.g3 { left: 2px; bottom: 8px; animation-delay: 1.2s; }
+  .floating-gift.g4 { right: 4px; bottom: 12px; animation-delay: 1.8s; }
+  .floating-gift.g5 { left: 44px; top: -6px; animation-delay: 2.2s; }
+  .floating-gift.g6 { right: 44px; top: -4px; animation-delay: 2.8s; }
+  .floating-gift.g7 { left: 44px; bottom: -6px; animation-delay: 3.2s; }
+  .floating-gift.g8 { right: 44px; bottom: -4px; animation-delay: 3.8s; }
+  @keyframes orbit {
+    0%,100% { transform: translateY(0) rotate(-6deg) scale(1); }
+    50% { transform: translateY(-8px) rotate(6deg) scale(1.12); }
+  }
+
   .tg-badge {
     display:inline-block; background: rgba(0,0,0,.28); padding: 4px 12px;
     border-radius: var(--r-pill); font-size: 12px; margin-bottom: 6px;
@@ -183,7 +212,6 @@
   }
   .tg-btn.small { padding: 8px 14px; width:auto; display:inline-block; margin-top: 0; }
 
-  /* 3D подарки */
   .gift-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap:12px; perspective: 800px; }
   .gift-card {
     border-radius: var(--r-md); padding: 14px 8px; text-align:center;
@@ -213,7 +241,6 @@
     50% { transform: translateZ(26px) rotateY(8deg); }
   }
   .gift-name { font-size: 12px; margin-top: 8px; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
-
   .modal {
     display:none; position:fixed; inset:0; background:rgba(0,0,0,.65);
     z-index:100; align-items:center; justify-content:center; padding:16px;
@@ -224,14 +251,13 @@
     animation: modalIn .25s ease;
   }
   @keyframes modalIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
-  .gift-preview { border-radius: var(--r-lg); padding: 24px; text-align:center; background: var(--card2); perspective: 600px; }
+  .gift-preview { border-radius: var(--r-lg); padding: 24px; text-align:center; background: var(--card2); }
   .gift-big { font-size: 68px; animation: bounce 1.4s infinite; filter: drop-shadow(0 10px 16px rgba(0,0,0,.45)); }
   @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
   .gift-meta { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin:14px 0; }
   .gift-meta div { background: var(--card2); border-radius: var(--r-sm); padding:10px 12px; }
   .gift-meta span { display:block; color: var(--muted); font-size: 11px; }
   .gift-meta strong { font-size: 13px; }
-
   .gift-bubble { max-width: 72%; }
   .gift-anim {
     position:relative; border-radius: var(--r-lg); padding:18px; text-align:center;
@@ -248,7 +274,6 @@
     animation: sparkle 1.5s infinite alternate;
   }
   @keyframes sparkle { from { opacity:.3; transform:scale(.9);} to {opacity:1; transform:scale(1.25);} }
-
   .contact-item {
     display:flex; align-items:center; gap:12px;
     padding: 10px 4px;
@@ -257,7 +282,6 @@
   .contact-item:last-child { border-bottom: none; }
   .contact-name { font-weight: 700; }
   .contact-sub { color: var(--muted); font-size: 13px; }
-
   @media (max-width: 640px) {
     .top { gap: 6px; font-size: 14px; }
     input, textarea, button { font-size: 16px; }
@@ -271,53 +295,9 @@
   <form class="search" method="get" action="{{ url_for('search') }}">
     <input type="search" name="q" placeholder="Поиск людей…" value="{{ request.args.get('q','') }}">
   </form>
+  <a class="btn" href="{{ url_for('channels') }}" title="Каналы">📢</a>
   <a class="btn" href="{{ url_for('shop') }}" title="Магазин">🛍</a>
   <button class="btn" onclick="toggleTheme()" title="Тема">🌓</button>
   {% else %}
   <a href="{{ url_for('login') }}">Вход</a>
-  <a href="{{ url_for('register') }}">Регистрация</a>
-  <button class="btn" onclick="toggleTheme()">🌓</button>
-  {% endif %}
-</nav>
-{% with msgs = get_flashed_messages() %}
-  {% if msgs %}<div class="card">{% for m in msgs %}<div>{{ m }}</div>{% endfor %}</div>{% endif %}
-{% endwith %}
-{% block content %}{% endblock %}
-<div class="bottom">
-  <a href="{{ url_for('feed') }}" class="{{ 'active' if request.endpoint == 'feed' else '' }}">
-    <span class="ico">📝</span>Лента
-  </a>
-  <a href="{{ url_for('chat_list') }}" class="{{ 'active' if request.endpoint in ['chat_list','chat_with'] else '' }}">
-    <span class="ico">💬</span>Чаты
-  </a>
-  <a href="{{ url_for('contacts') }}" class="{{ 'active' if request.endpoint in ['contacts','search'] else '' }}">
-    <span class="ico">👥</span>Контакты
-  </a>
-  <a href="{{ url_for('shop') }}" class="{{ 'active' if request.endpoint == 'shop' else '' }}">
-    <span class="ico">🛍</span>Магазин
-  </a>
-  <a href="{{ url_for('profile', username=me.username) if me else url_for('login') }}"
-     class="{{ 'active' if request.endpoint == 'profile' else '' }}">
-    <span class="ico">👤</span>Профиль
-  </a>
-</div>
-<script>
-  function toggleTheme() {
-    const html = document.documentElement;
-    const cur = html.getAttribute('data-theme') || 'dark';
-    const next = cur === 'dark' ? 'light' : 'dark';
-    html.setAttribute('data-theme', next);
-    localStorage.setItem('stars_theme', next);
-  }
-  (function () {
-    const saved = localStorage.getItem('stars_theme');
-    if (saved) document.documentElement.setAttribute('data-theme', saved);
-  })();
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    });
-  }
-</script>
-</body>
-</html>
+  <a
