@@ -147,7 +147,6 @@ CREATE TABLE IF NOT EXISTS channel_posts (
 );
 """
 
-# Обычные и лимитные подарки (лимитные — с max_supply > 0)
 GIFTS = [
     ("heart",    "Сердечко",    "❤️", 15,    "common",    "Heart",    "Glow",    "red",    "Тёплое сердечко для близких", 0),
     ("duck",     "Утка",        "🦆", 25,    "common",    "Duck",     "Stars",   "black",  "Резиновая утка-талисман", 0),
@@ -167,7 +166,6 @@ GIFTS = [
     ("unicorn",  "Единорог",    "🦄", 1200,  "legendary", "Unicorn",  "Rainbow", "pink",   "Волшебный единорог", 11),
     ("phoenix",  "Феникс",      "🔥", 1500,  "legendary", "Phoenix",  "Ember",   "red",    "Огненный феникс", 5),
     ("galaxy",   "Галактика",   "🌌", 2000,  "legendary", "Galaxy",   "Nebula",  "black",  "Целая галактика в подарок", 3),
-    # новые лимитные
     ("nebula",   "Туманность",  "🌠", 2500,  "legendary", "Nebula",   "Stars",   "purple", "Космическая туманность", 10),
     ("comet",    "Комета",      "☄️", 2800,  "legendary", "Comet",    "Tail",    "cyan",   "Летящая комета", 8),
     ("supernova","Сверхновая",  "💥", 3200,  "legendary", "Supernova","Burst",   "orange", "Взрыв сверхновой", 5),
@@ -175,6 +173,12 @@ GIFTS = [
     ("aurora",   "Аврора",      "🌌", 3000,  "legendary", "Aurora",   "Waves",   "green",  "Северное сияние", 6),
     ("meteor",   "Метеорит",    "☄️", 2400,  "legendary", "Meteor",   "Crater",  "brown",  "Пылающий метеорит", 9),
 ]
+
+LIMITED_CODES = {
+    "diamond", "rocket", "trophy", "ring", "unicorn",
+    "phoenix", "galaxy", "nebula", "comet", "supernova",
+    "blackhole", "aurora", "meteor",
+}
 
 BG_STYLES = {
     "black":  "linear-gradient(135deg, #0b0b0f, #1b1b25)",
@@ -225,7 +229,6 @@ GIFT_SVGS = {
     "unicorn": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g16" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd0f0"/><stop offset="50%" stop-color="#c8a8ff"/><stop offset="100%" stop-color="#8ae8ff"/></linearGradient></defs><path d="M34 74 C26 60 30 44 44 36 L58 28 L54 42 C66 44 74 54 72 66 C70 76 58 82 46 80Z" fill="url(#g16)" stroke="#6a5a9a" stroke-width="3"/><path d="M58 28 L70 12 L64 30Z" fill="#ffd54a" stroke="#c98a00" stroke-width="2"/><circle cx="62" cy="46" r="2.5" fill="#222"/></svg>',
     "phoenix": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g17" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff0a8"/><stop offset="50%" stop-color="#ff7a2e"/><stop offset="100%" stop-color="#a81a0a"/></radialGradient></defs><path d="M50 14 C64 28 78 34 84 52 C74 48 66 50 60 58 C68 66 68 78 58 86 C56 74 52 70 50 70 C48 70 44 74 42 86 C32 78 32 66 40 58 C34 50 26 48 16 52 C22 34 36 28 50 14Z" fill="url(#g17)" stroke="#ffd0a0" stroke-width="2"/><circle cx="50" cy="46" r="6" fill="#fff6c8" opacity=".8"/></svg>',
     "galaxy": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g18" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff"/><stop offset="35%" stop-color="#b88aff"/><stop offset="100%" stop-color="#1a0a4a"/></radialGradient></defs><circle cx="50" cy="50" r="38" fill="url(#g18)" stroke="#8a6aff" stroke-width="2"/><path d="M50 50 C36 44 28 52 30 60 C32 68 44 70 50 64 C58 56 66 50 62 42 C58 34 46 34 42 40" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/><circle cx="24" cy="26" r="1.5" fill="#fff"/><circle cx="78" cy="30" r="1.5" fill="#fff"/><circle cx="72" cy="76" r="1.5" fill="#fff"/></svg>',
-    # новые SVG для лимиток
     "nebula": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g19" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff"/><stop offset="35%" stop-color="#d08aff"/><stop offset="100%" stop-color="#2a0a6a"/></radialGradient></defs><circle cx="50" cy="50" r="40" fill="url(#g19)" opacity=".9"/><circle cx="30" cy="30" r="2" fill="#fff"/><circle cx="70" cy="40" r="1.5" fill="#fff"/><circle cx="60" cy="70" r="2" fill="#fff"/><circle cx="40" cy="65" r="1" fill="#fff"/></svg>',
     "comet": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g20" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="60%" stop-color="#6ad8ff"/><stop offset="100%" stop-color="#1a4a8a"/></linearGradient></defs><path d="M70 20 C84 34 80 58 58 78 C46 88 34 82 32 72 C28 60 40 50 50 40 C60 30 64 24 70 20Z" fill="url(#g20)" stroke="#bfeaff" stroke-width="3"/><path d="M70 20 L90 10" stroke="#fff" stroke-width="3"/><circle cx="62" cy="36" r="4" fill="#fff" opacity=".9"/></svg>',
     "supernova": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g21" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff6a8"/><stop offset="50%" stop-color="#ff7a2e"/><stop offset="100%" stop-color="#a81a0a"/></radialGradient></defs><path d="M50 10 L56 40 L86 26 L64 50 L90 70 L58 60 L50 90 L42 60 L10 70 L36 50 L14 26 L44 40Z" fill="url(#g21)" stroke="#ffd0a0" stroke-width="2"/><circle cx="50" cy="50" r="10" fill="#fff" opacity=".8"/></svg>',
@@ -249,12 +252,14 @@ def init_db():
         if col not in cols:
             conn.execute(ddl)
 
-    add_col("users", "bg_theme", "ALTER TABLE users ADD COLUMN bg_theme TEXT DEFAULT 'green'")
-    add_col("users", "avatar_emoji", "ALTER TABLE users ADD COLUMN avatar_emoji TEXT DEFAULT ''")
-    add_col("users", "avatar_data", "ALTER TABLE users ADD COLUMN avatar_data TEXT DEFAULT ''")
+    add_col("users", "display_name", "ALTER TABLE users ADD COLUMN display_name TEXT DEFAULT ''")
+    add_col("users", "bio", "ALTER TABLE users ADD COLUMN bio TEXT DEFAULT ''")
     add_col("users", "phone", "ALTER TABLE users ADD COLUMN phone TEXT DEFAULT ''")
     add_col("users", "birth_date", "ALTER TABLE users ADD COLUMN birth_date TEXT DEFAULT ''")
     add_col("users", "work_hours", "ALTER TABLE users ADD COLUMN work_hours TEXT DEFAULT ''")
+    add_col("users", "bg_theme", "ALTER TABLE users ADD COLUMN bg_theme TEXT DEFAULT 'green'")
+    add_col("users", "avatar_emoji", "ALTER TABLE users ADD COLUMN avatar_emoji TEXT DEFAULT ''")
+    add_col("users", "avatar_data", "ALTER TABLE users ADD COLUMN avatar_data TEXT DEFAULT ''")
     add_col("users", "last_seen", "ALTER TABLE users ADD COLUMN last_seen TEXT DEFAULT ''")
     add_col("gifts", "model", "ALTER TABLE gifts ADD COLUMN model TEXT DEFAULT ''")
     add_col("gifts", "pattern", "ALTER TABLE gifts ADD COLUMN pattern TEXT DEFAULT ''")
@@ -367,7 +372,13 @@ def next_serial(db, gift_id, max_supply):
 
 @app.context_processor
 def inject_user():
-    return {"me": current_user(), "BG_STYLES": BG_STYLES, "BG_PATTERNS": BG_PATTERNS, "GIFT_SVGS": GIFT_SVGS}
+    return {
+        "me": current_user(),
+        "BG_STYLES": BG_STYLES,
+        "BG_PATTERNS": BG_PATTERNS,
+        "GIFT_SVGS": GIFT_SVGS,
+        "LIMITED_CODES": LIMITED_CODES,
+    }
 
 
 @app.template_filter("fmt_time")
@@ -664,7 +675,7 @@ def settings():
     me_row = current_user()
 
     if request.method == "POST":
-        new_username = request.form.get("new_username", "").strip()
+        new_username = (request.form.get("new_username") or "").strip()
         if new_username and new_username != me_row["username"]:
             if not (3 <= len(new_username) <= 30) or not new_username.replace("_", "").isalnum():
                 flash("Новый username: 3–30 символов, буквы/цифры/подчёркивание.")
@@ -680,14 +691,13 @@ def settings():
 
         phone = me_row["phone"] or ""
         if me_row["is_admin"]:
-            new_phone = request.form.get("phone", "").strip()
+            new_phone = (request.form.get("phone") or "").strip()
             if new_phone:
                 phone = new_phone
-        else:
-            if not phone:
-                new_phone = request.form.get("phone", "").strip()
-                if new_phone:
-                    phone = new_phone
+        elif not phone:
+            new_phone = (request.form.get("phone") or "").strip()
+            if new_phone:
+                phone = new_phone
 
         avatar_data = me_row["avatar_data"] or ""
         file = request.files.get("avatar_file")
@@ -698,16 +708,17 @@ def settings():
                 b64 = base64.b64encode(raw).decode()
                 avatar_data = f"data:{mime};base64,{b64}"
 
-        display_name = request.form.get("display_name", "").strip()
-        bio = request.form.get("bio", "").strip()
-        birth_date = request.form.get("birth_date", "").strip()
-        work_hours = request.form.get("work_hours", "").strip()
-        bg_theme = request.form.get("bg_theme", "green")
-        avatar_emoji = request.form.get("avatar_emoji", "").strip()[:8]
+        display_name = (request.form.get("display_name") or "").strip()
+        bio = (request.form.get("bio") or "").strip()
+        birth_date = (request.form.get("birth_date") or "").strip()
+        work_hours = (request.form.get("work_hours") or "").strip()
+        bg_theme = (request.form.get("bg_theme") or "green").strip()
+        avatar_emoji = (request.form.get("avatar_emoji") or "").strip()[:8]
 
         try:
             db.execute(
-                "UPDATE users SET display_name=?, bio=?, phone=?, birth_date=?, work_hours=?, bg_theme=?, avatar_emoji=?, avatar_data=? WHERE id=?",
+                "UPDATE users SET display_name=?, bio=?, phone=?, birth_date=?, work_hours=?, "
+                "bg_theme=?, avatar_emoji=?, avatar_data=? WHERE id=?",
                 (display_name, bio, phone, birth_date, work_hours, bg_theme,
                  avatar_emoji, avatar_data, session["user_id"]),
             )
@@ -715,63 +726,9 @@ def settings():
             flash("Профиль обновлён.")
         except Exception as e:
             db.rollback()
-            flash(f"Ошибка сохранения профиля: {e}")
+            flash(f"Ошибка сохранения: {e}")
 
-        # принудительно сбрасываем кэш пользователя
         g.pop("db", None)
-        return redirect(url_for("profile", username=current_user()["username"]))
-
-    return render_template("settings.html")
-
-    if request.method == "POST":
-        new_username = request.form.get("new_username", "").strip()
-        if new_username and new_username != me_row["username"]:
-            if not (3 <= len(new_username) <= 30) or not new_username.replace("_", "").isalnum():
-                flash("Новый username: 3–30 символов, буквы/цифры/подчёркивание.")
-                return redirect(url_for("settings"))
-            exists = db.execute("SELECT id FROM users WHERE username = ? AND id != ?",
-                                (new_username, session["user_id"])).fetchone()
-            if exists:
-                flash("Этот username уже занят.")
-                return redirect(url_for("settings"))
-            db.execute("UPDATE users SET username = ? WHERE id = ?",
-                       (new_username, session["user_id"]))
-            db.commit()
-
-        phone = me_row["phone"] or ""
-        if me_row["is_admin"]:
-            new_phone = request.form.get("phone", "").strip()
-            if new_phone:
-                phone = new_phone
-        else:
-            if not phone:
-                new_phone = request.form.get("phone", "").strip()
-                if new_phone:
-                    phone = new_phone
-
-        avatar_data = me_row["avatar_data"] or ""
-        file = request.files.get("avatar_file")
-        if file and file.filename:
-            raw = file.read()
-            if len(raw) <= 2 * 1024 * 1024:
-                mime = file.mimetype or "image/png"
-                b64 = base64.b64encode(raw).decode()
-                avatar_data = f"data:{mime};base64,{b64}"
-
-        display_name = request.form.get("display_name", "").strip()
-        bio = request.form.get("bio", "").strip()
-        birth_date = request.form.get("birth_date", "").strip()
-        work_hours = request.form.get("work_hours", "").strip()
-        bg_theme = request.form.get("bg_theme", "green")
-        avatar_emoji = request.form.get("avatar_emoji", "").strip()[:8]
-
-        db.execute(
-            "UPDATE users SET display_name=?, bio=?, phone=?, birth_date=?, work_hours=?, bg_theme=?, avatar_emoji=?, avatar_data=? WHERE id=?",
-            (display_name, bio, phone, birth_date, work_hours, bg_theme,
-             avatar_emoji, avatar_data, session["user_id"]),
-        )
-        db.commit()
-        flash("Профиль обновлён.")
         return redirect(url_for("profile", username=current_user()["username"]))
 
     return render_template("settings.html")
@@ -918,8 +875,6 @@ def send_message(chat_id):
         return redirect(url_for("chat_with", username=other["username"]))
     return redirect(url_for("chat_list"))
 
-
-# ---------- Каналы ----------
 
 @app.route("/channels")
 @login_required
