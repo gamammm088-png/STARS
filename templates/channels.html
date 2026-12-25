@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card row">
+  <h2 style="flex:1">📢 Каналы</h2>
+  <a class="btn" href="{{ url_for('create_channel') }}">+ Создать</a>
+</div>
+
+{% if my_channels %}
+<div class="card">
+  <h3>Мои каналы</h3>
+  {% for ch in my_channels %}
+    <a class="contact-item" href="{{ url_for('channel_view', name=ch['name']) }}" style="text-decoration:none;color:inherit;">
+      <div class="avatar sm">📢</div>
+      <div style="flex:1">
+        <div class="contact-name">{{ ch['title'] }}</div>
+        <div class="contact-sub">@{{ ch['name'] }} · {{ ch['members'] }} подписчиков</div>
+      </div>
+      <span class="muted">→</span>
+    </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Все каналы</h3>
+  {% for ch in all_channels %}
+    <a class="contact-item" href="{{ url_for('channel_view', name=ch['name']) }}" style="text-decoration:none;color:inherit;">
+      <div class="avatar sm">📢</div>
+      <div style="flex:1">
+        <div class="contact-name">{{ ch['title'] }}</div>
+        <div class="contact-sub">@{{ ch['name'] }} · {{ ch['members'] }} · @{{ ch['owner_username'] }}</div>
+      </div>
+      {% if ch['joined'] %}<span class="muted">✓</span>{% endif %}
+    </a>
+  {% else %}
+    <p class="muted">Каналов пока нет. Создай первый!</p>
+  {% endfor %}
+</div>
+{% endblock %}
