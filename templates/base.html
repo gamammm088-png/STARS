@@ -300,4 +300,49 @@
   <button class="btn" onclick="toggleTheme()" title="Тема">🌓</button>
   {% else %}
   <a href="{{ url_for('login') }}">Вход</a>
-  <a
+  <a href="{{ url_for('register') }}">Регистрация</a>
+  <button class="btn" onclick="toggleTheme()">🌓</button>
+  {% endif %}
+</nav>
+{% with msgs = get_flashed_messages() %}
+  {% if msgs %}<div class="card">{% for m in msgs %}<div>{{ m }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+{% block content %}{% endblock %}
+<div class="bottom">
+  <a href="{{ url_for('feed') }}" class="{{ 'active' if request.endpoint == 'feed' else '' }}">
+    <span class="ico">📝</span>Лента
+  </a>
+  <a href="{{ url_for('channels') }}" class="{{ 'active' if request.endpoint in ['channels','channel_view'] else '' }}">
+    <span class="ico">📢</span>Каналы
+  </a>
+  <a href="{{ url_for('chat_list') }}" class="{{ 'active' if request.endpoint in ['chat_list','chat_with'] else '' }}">
+    <span class="ico">💬</span>Чаты
+  </a>
+  <a href="{{ url_for('shop') }}" class="{{ 'active' if request.endpoint == 'shop' else '' }}">
+    <span class="ico">🛍</span>Магазин
+  </a>
+  <a href="{{ url_for('profile', username=me.username) if me else url_for('login') }}"
+     class="{{ 'active' if request.endpoint == 'profile' else '' }}">
+    <span class="ico">👤</span>Профиль
+  </a>
+</div>
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const cur = html.getAttribute('data-theme') || 'dark';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('stars_theme', next);
+  }
+  (function () {
+    const saved = localStorage.getItem('stars_theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  })();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
