@@ -65,7 +65,9 @@
     display: flex; align-items: center; justify-content: center;
     font-weight: 800; color: #fff; font-size: 17px; flex-shrink: 0;
     border: 2px solid rgba(255,255,255,.18);
+    overflow: hidden;
   }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
   .avatar.lg { width: 96px; height: 96px; font-size: 34px; border-width: 3px; }
   .avatar.sm { width: 38px; height: 38px; font-size: 14px; border-width: 1px; }
   .tabs {
@@ -148,7 +150,9 @@
     background: rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center;
     font-size: 38px; font-weight: 800; border: 3px solid rgba(255,255,255,.4);
     backdrop-filter: blur(6px); position: relative; z-index: 1;
+    overflow: hidden;
   }
+  .tg-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
   .tg-badge {
     display:inline-block; background: rgba(0,0,0,.28); padding: 4px 12px;
     border-radius: var(--r-pill); font-size: 12px; margin-bottom: 6px;
@@ -178,15 +182,38 @@
     font-weight: 700; cursor: pointer; font-family: inherit;
   }
   .tg-btn.small { padding: 8px 14px; width:auto; display:inline-block; margin-top: 0; }
-  .gift-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap:10px; }
+
+  /* 3D подарки */
+  .gift-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap:12px; perspective: 800px; }
   .gift-card {
-    border-radius: var(--r-md); padding: 12px 8px; text-align:center;
-    color:#fff; cursor:pointer; box-shadow: 0 4px 12px rgba(0,0,0,.18);
-    transition: transform .2s ease;
+    border-radius: var(--r-md); padding: 14px 8px; text-align:center;
+    color:#fff; cursor:pointer; position: relative;
+    box-shadow: 0 10px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.3);
+    transform-style: preserve-3d;
+    transition: transform .35s ease, box-shadow .35s ease;
+    border: 1px solid rgba(255,255,255,.18);
   }
-  .gift-card:hover { transform: scale(1.05); }
-  .gift-emoji { font-size: 32px; line-height: 1; }
-  .gift-name { font-size: 12px; margin-top: 6px; font-weight: 700; }
+  .gift-card::before {
+    content:""; position:absolute; inset:0; border-radius:inherit;
+    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 55%);
+    pointer-events:none;
+  }
+  .gift-card:hover {
+    transform: rotateX(10deg) rotateY(-12deg) translateZ(12px) scale(1.04);
+    box-shadow: 0 18px 32px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .gift-emoji {
+    font-size: 36px; line-height: 1;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,.45));
+    animation: float3d 3s ease-in-out infinite;
+    transform: translateZ(20px);
+  }
+  @keyframes float3d {
+    0%,100% { transform: translateZ(20px) rotateY(-8deg); }
+    50% { transform: translateZ(26px) rotateY(8deg); }
+  }
+  .gift-name { font-size: 12px; margin-top: 8px; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+
   .modal {
     display:none; position:fixed; inset:0; background:rgba(0,0,0,.65);
     z-index:100; align-items:center; justify-content:center; padding:16px;
@@ -197,19 +224,21 @@
     animation: modalIn .25s ease;
   }
   @keyframes modalIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
-  .gift-preview { border-radius: var(--r-lg); padding: 24px; text-align:center; background: var(--card2); }
-  .gift-big { font-size: 68px; animation: bounce 1.4s infinite; }
+  .gift-preview { border-radius: var(--r-lg); padding: 24px; text-align:center; background: var(--card2); perspective: 600px; }
+  .gift-big { font-size: 68px; animation: bounce 1.4s infinite; filter: drop-shadow(0 10px 16px rgba(0,0,0,.45)); }
   @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
   .gift-meta { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin:14px 0; }
   .gift-meta div { background: var(--card2); border-radius: var(--r-sm); padding:10px 12px; }
   .gift-meta span { display:block; color: var(--muted); font-size: 11px; }
   .gift-meta strong { font-size: 13px; }
+
   .gift-bubble { max-width: 72%; }
   .gift-anim {
     position:relative; border-radius: var(--r-lg); padding:18px; text-align:center;
     overflow:hidden; margin-bottom:8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
   }
-  .gift-float { font-size: 42px; animation: floatGift 2.2s ease-in-out infinite; }
+  .gift-float { font-size: 42px; animation: floatGift 2.2s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
   @keyframes floatGift {
     0%,100% { transform: translateY(0) rotate(-3deg); }
     50% { transform: translateY(-6px) rotate(3deg); }
@@ -219,6 +248,7 @@
     animation: sparkle 1.5s infinite alternate;
   }
   @keyframes sparkle { from { opacity:.3; transform:scale(.9);} to {opacity:1; transform:scale(1.25);} }
+
   .contact-item {
     display:flex; align-items:center; gap:12px;
     padding: 10px 4px;
@@ -227,6 +257,7 @@
   .contact-item:last-child { border-bottom: none; }
   .contact-name { font-weight: 700; }
   .contact-sub { color: var(--muted); font-size: 13px; }
+
   @media (max-width: 640px) {
     .top { gap: 6px; font-size: 14px; }
     input, textarea, button { font-size: 16px; }
@@ -240,7 +271,7 @@
   <form class="search" method="get" action="{{ url_for('search') }}">
     <input type="search" name="q" placeholder="Поиск людей…" value="{{ request.args.get('q','') }}">
   </form>
-  <a class="btn" href="{{ url_for('settings') }}" title="Настройки">⚙️</a>
+  <a class="btn" href="{{ url_for('shop') }}" title="Магазин">🛍</a>
   <button class="btn" onclick="toggleTheme()" title="Тема">🌓</button>
   {% else %}
   <a href="{{ url_for('login') }}">Вход</a>
@@ -262,8 +293,8 @@
   <a href="{{ url_for('contacts') }}" class="{{ 'active' if request.endpoint in ['contacts','search'] else '' }}">
     <span class="ico">👥</span>Контакты
   </a>
-  <a href="{{ url_for('settings') }}" class="{{ 'active' if request.endpoint == 'settings' else '' }}">
-    <span class="ico">⚙️</span>Настройки
+  <a href="{{ url_for('shop') }}" class="{{ 'active' if request.endpoint == 'shop' else '' }}">
+    <span class="ico">🛍</span>Магазин
   </a>
   <a href="{{ url_for('profile', username=me.username) if me else url_for('login') }}"
      class="{{ 'active' if request.endpoint == 'profile' else '' }}">
