@@ -8,36 +8,15 @@
 <link rel="manifest" href="/manifest.json">
 <style>
   :root {
-    --bg: #0e1621;
-    --header: #17212b;
-    --card: #1e2a36;
-    --card2: #253340;
-    --text: #ffffff;
-    --muted: #7d8e9e;
-    --accent: #5eb5f7;
-    --blue: #2ea6ff;
-    --border: #2b3a47;
-    --msg-me: #2b5278;
-    --msg-other: #182533;
-    --red: #ef5b5b;
-    --r-xl: 26px;
-    --r-lg: 22px;
-    --r-md: 18px;
-    --r-sm: 14px;
-    --r-pill: 999px;
+    --bg: #0e1621; --header: #17212b; --card: #1e2a36; --card2: #253340;
+    --text: #ffffff; --muted: #7d8e9e; --accent: #5eb5f7; --blue: #2ea6ff;
+    --border: #2b3a47; --msg-me: #2b5278; --msg-other: #182533; --red: #ef5b5b;
+    --r-xl: 26px; --r-lg: 22px; --r-md: 18px; --r-sm: 14px; --r-pill: 999px;
   }
   html[data-theme="light"] {
-    --bg: #eef3f8;
-    --header: #ffffff;
-    --card: #ffffff;
-    --card2: #f2f6fa;
-    --text: #141c24;
-    --muted: #6c7a89;
-    --accent: #2b7de9;
-    --blue: #2b7de9;
-    --border: #dbe3ec;
-    --msg-me: #d6ebff;
-    --msg-other: #ffffff;
+    --bg: #eef3f8; --header: #ffffff; --card: #ffffff; --card2: #f2f6fa;
+    --text: #141c24; --muted: #6c7a89; --accent: #2b7de9; --blue: #2b7de9;
+    --border: #dbe3ec; --msg-me: #d6ebff; --msg-other: #ffffff;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; }
@@ -49,14 +28,11 @@
     transition: background .3s ease, color .3s ease;
   }
   a { color: var(--accent); text-decoration: none; }
-
   .top {
     position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; gap: 8px;
-    height: 58px; padding: 0 14px;
-    margin: 8px 10px 4px;
-    background: var(--header);
-    border-radius: var(--r-lg);
+    height: 58px; padding: 0 14px; margin: 8px 10px 4px;
+    background: var(--header); border-radius: var(--r-lg);
     box-shadow: 0 4px 16px rgba(0,0,0,.18);
   }
   .top .title { font-size: 19px; font-weight: 800; flex-shrink: 0; }
@@ -74,7 +50,6 @@
     font-size: 18px; padding: 8px 12px; cursor: pointer;
     border-radius: var(--r-pill); flex-shrink: 0;
   }
-
   .card {
     background: var(--card); border-radius: var(--r-xl);
     padding: 16px 18px; margin: 12px 10px;
@@ -84,7 +59,6 @@
   .muted { color: var(--muted); font-size: 13px; }
   .row { display: flex; gap: 10px; align-items: center; }
   .row.wrap { flex-wrap: wrap; }
-
   .avatar {
     width: 50px; height: 50px; border-radius: 50%;
     background: linear-gradient(135deg,#e8597a,#f39b6c);
@@ -94,7 +68,6 @@
   }
   .avatar.lg { width: 96px; height: 96px; font-size: 34px; border-width: 3px; }
   .avatar.sm { width: 38px; height: 38px; font-size: 14px; border-width: 1px; }
-
   .tabs {
     display: flex; gap: 6px; background: var(--card);
     border-radius: var(--r-pill); padding: 5px; margin: 12px 10px;
@@ -106,7 +79,6 @@
     font-weight: 700; font-size: 14px;
   }
   .tabs a.active { background: var(--card2); color: var(--blue); }
-
   .btn {
     display: inline-flex; align-items: center; justify-content: center;
     gap: 6px; padding: 11px 20px; border-radius: var(--r-pill);
@@ -121,7 +93,6 @@
   .btn.small { padding: 7px 14px; font-size: 13px; }
   .btn.block { width: 100%; }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
-
   input, textarea, select {
     width: 100%; font: inherit; padding: 13px 16px;
     border-radius: var(--r-pill); border: 1.5px solid var(--border);
@@ -133,7 +104,6 @@
     box-shadow: 0 0 0 3px rgba(46,166,255,.18);
   }
   .card form p { margin: 10px 0; }
-
   .bottom {
     position: fixed; left: 10px; right: 10px; bottom: 10px;
     max-width: 500px; margin: 0 auto;
@@ -150,7 +120,6 @@
   }
   .bottom a .ico { font-size: 22px; line-height: 1; }
   .bottom a.active { background: var(--card2); color: var(--blue); }
-
   .bubble {
     padding: 10px 14px; border-radius: var(--r-lg); margin: 7px 0;
     max-width: 82%; word-wrap: break-word; background: var(--msg-other);
@@ -158,12 +127,10 @@
   }
   .bubble.me { margin-left: auto; background: var(--msg-me); border-bottom-right-radius: 6px; }
   .bubble.other { border-bottom-left-radius: 6px; }
-
   .rarity-common { color: var(--muted); }
   .rarity-rare { color: #4aa3ff; }
   .rarity-epic { color: #b36bff; }
   .rarity-legendary { color: #ffb545; }
-
   .tg-profile {
     margin: 10px 10px 0; padding: 16px 16px 22px;
     border-radius: var(--r-xl); color: #fff; text-align: center;
@@ -211,7 +178,6 @@
     font-weight: 700; cursor: pointer; font-family: inherit;
   }
   .tg-btn.small { padding: 8px 14px; width:auto; display:inline-block; margin-top: 0; }
-
   .gift-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap:10px; }
   .gift-card {
     border-radius: var(--r-md); padding: 12px 8px; text-align:center;
@@ -221,7 +187,6 @@
   .gift-card:hover { transform: scale(1.05); }
   .gift-emoji { font-size: 32px; line-height: 1; }
   .gift-name { font-size: 12px; margin-top: 6px; font-weight: 700; }
-
   .modal {
     display:none; position:fixed; inset:0; background:rgba(0,0,0,.65);
     z-index:100; align-items:center; justify-content:center; padding:16px;
@@ -239,7 +204,6 @@
   .gift-meta div { background: var(--card2); border-radius: var(--r-sm); padding:10px 12px; }
   .gift-meta span { display:block; color: var(--muted); font-size: 11px; }
   .gift-meta strong { font-size: 13px; }
-
   .gift-bubble { max-width: 72%; }
   .gift-anim {
     position:relative; border-radius: var(--r-lg); padding:18px; text-align:center;
@@ -255,7 +219,6 @@
     animation: sparkle 1.5s infinite alternate;
   }
   @keyframes sparkle { from { opacity:.3; transform:scale(.9);} to {opacity:1; transform:scale(1.25);} }
-
   .contact-item {
     display:flex; align-items:center; gap:12px;
     padding: 10px 4px;
@@ -264,7 +227,6 @@
   .contact-item:last-child { border-bottom: none; }
   .contact-name { font-weight: 700; }
   .contact-sub { color: var(--muted); font-size: 13px; }
-
   @media (max-width: 640px) {
     .top { gap: 6px; font-size: 14px; }
     input, textarea, button { font-size: 16px; }
@@ -286,13 +248,10 @@
   <button class="btn" onclick="toggleTheme()">🌓</button>
   {% endif %}
 </nav>
-
 {% with msgs = get_flashed_messages() %}
   {% if msgs %}<div class="card">{% for m in msgs %}<div>{{ m }}</div>{% endfor %}</div>{% endif %}
 {% endwith %}
-
 {% block content %}{% endblock %}
-
 <div class="bottom">
   <a href="{{ url_for('feed') }}" class="{{ 'active' if request.endpoint == 'feed' else '' }}">
     <span class="ico">📝</span>Лента
@@ -311,7 +270,6 @@
     <span class="ico">👤</span>Профиль
   </a>
 </div>
-
 <script>
   function toggleTheme() {
     const html = document.documentElement;
