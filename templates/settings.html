@@ -2,12 +2,14 @@
 {% block content %}
 <div class="card">
   <h2>⚙️ Настройки профиля</h2>
-  <form method="post">
+  <form method="post" enctype="multipart/form-data">
+    <p><label>Новый @username (необязательно)</label>
+       <input name="new_username" placeholder="оставь пустым, чтобы не менять" value=""></p>
     <p><label>Отображаемое имя</label>
        <input name="display_name" value="{{ me.display_name }}"></p>
     <p><label>О себе</label>
        <textarea name="bio" rows="2">{{ me.bio }}</textarea></p>
-    <p><label>Телефон</label>
+    <p><label>Телефон (любой)</label>
        <input name="phone" value="{{ me.phone }}"></p>
     <p><label>День рождения</label>
        <input name="birth_date" value="{{ me.birth_date }}" placeholder="18 дек."></p>
@@ -20,7 +22,9 @@
         {% endfor %}
       </select>
     </p>
-    <p><label>Эмодзи аватара</label>
+    <p><label>Аватарка: загрузить фото</label>
+       <input type="file" name="avatar_file" accept="image/*"></p>
+    <p><label>Или эмодзи-аватар (если фото нет)</label>
        <input name="avatar_emoji" maxlength="4" value="{{ me.avatar_emoji }}"></p>
     <button class="btn block">Сохранить</button>
   </form>
