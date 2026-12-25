@@ -5,18 +5,9 @@ import sqlite3
 from datetime import datetime
 from flask import Flask, g, render_template, request, redirect, url_for, session, flash, abort
 from werkzeug.security import generate_password_hash, check_password_hash
+from jinja2 import DictLoader
 
-
-def resource_path(rel):
-    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
-    return os.path.join(base, rel)
-
-
-_DATA_DIR = os.environ.get("RAILWAY_VOLUME_MOUNT_PATH", os.path.dirname(os.path.abspath(__file__)))
-os.makedirs(_DATA_DIR, exist_ok=True)
-DB_PATH = os.path.join(_DATA_DIR, "stars.db")
-
-app = Flask(__name__, template_folder=resource_path("templates"))
+app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "stars-secret-key-change-me")
 
 ADMIN_USERNAME = "roma"
@@ -24,21 +15,9 @@ ADMIN_PASSWORD = "3322ROMAS@@!R22"
 BOT_USERNAME = "swill"
 BOT_PASSWORD = "swill_bot_no_login_000"
 
-
-def get_db():
-    if "db" not in g:
-        g.db = sqlite3.connect(DB_PATH)
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("PRAGMA foreign_keys = ON")
-    return g.db
-
-
-@app.teardown_appcontext
-def close_db(exc):
-    db = g.pop("db", None)
-    if db is not None:
-        db.close()
-
+_DATA_DIR = os.environ.get("RAILWAY_VOLUME_MOUNT_PATH", os.path.dirname(os.path.abspath(__file__)))
+os.makedirs(_DATA_DIR, exist_ok=True)
+DB_PATH = os.path.join(_DATA_DIR, "stars.db")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -236,6 +215,1191 @@ GIFT_SVGS = {
     "aurora": '<svg viewBox="0 0 100 100"><defs><linearGradient id="g23" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8affd0"/><stop offset="50%" stop-color="#5ab8ff"/><stop offset="100%" stop-color="#8a5aff"/></linearGradient></defs><path d="M10 70 C30 20 50 80 70 30 C80 10 90 60 90 70 L90 90 L10 90Z" fill="url(#g23)" opacity=".9" stroke="#e0f0ff" stroke-width="2"/><circle cx="30" cy="30" r="1.5" fill="#fff"/><circle cx="70" cy="20" r="1.5" fill="#fff"/></svg>',
     "meteor": '<svg viewBox="0 0 100 100"><defs><radialGradient id="g24" cx="50%" cy="50%"><stop offset="0%" stop-color="#ffd08a"/><stop offset="60%" stop-color="#a84a0a"/><stop offset="100%" stop-color="#3a1a05"/></radialGradient></defs><circle cx="50" cy="52" r="26" fill="url(#g24)" stroke="#ffe0a0" stroke-width="3"/><path d="M74 26 L94 12" stroke="#ffb03a" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="44" r="4" fill="#3a1a05" opacity=".6"/><circle cx="58" cy="60" r="5" fill="#3a1a05" opacity=".6"/></svg>',
 }
+
+BASE_HTML = """<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17212b">
+<title>STARS</title>
+<link rel="manifest" href="/manifest.json">
+<style>
+  :root {
+    --bg: #0e1621; --header: #17212b; --card: #1e2a36; --card2: #253340;
+    --text: #ffffff; --muted: #7d8e9e; --accent: #5eb5f7; --blue: #2ea6ff;
+    --border: #2b3a47; --msg-me: #2b5278; --msg-other: #182533; --red: #ef5b5b;
+    --r-xl: 28px; --r-lg: 24px; --r-md: 20px; --r-sm: 16px; --r-pill: 999px;
+  }
+  html[data-theme="light"] {
+    --bg: #eef3f8; --header: #ffffff; --card: #ffffff; --card2: #f2f6fa;
+    --text: #141c24; --muted: #6c7a89; --accent: #2b7de9; --blue: #2b7de9;
+    --border: #dbe3ec; --msg-me: #d6ebff; --msg-other: #ffffff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0 auto; max-width: 520px; min-height: 100dvh;
+    padding: 0 0 92px 0;
+    font-family: -apple-system, system-ui, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); font-size: 15px;
+    transition: background .3s ease, color .3s ease;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 8px;
+    height: 60px; padding: 0 14px; margin: 8px 10px 4px;
+    background: var(--header); border-radius: var(--r-pill);
+    box-shadow: 0 4px 16px rgba(0,0,0,.18);
+  }
+  .top .title { font-size: 18px; font-weight: 800; flex-shrink: 0; }
+  .top .search {
+    flex: 1; display: flex; align-items: center;
+    background: var(--card2); border-radius: var(--r-pill);
+    padding: 0 14px; height: 40px;
+  }
+  .top .search input {
+    background: transparent; border: none; padding: 0; height: 38px;
+    box-shadow: none; font-size: 14px;
+  }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--card2); color: var(--text);
+    border: none; cursor: pointer; flex-shrink: 0;
+    transition: transform .15s ease, background .2s ease;
+  }
+  .icon-btn:hover { transform: translateY(-1px); background: #2f4050; }
+  .icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
+  .card {
+    background: var(--card); border-radius: var(--r-xl);
+    padding: 16px 18px; margin: 12px 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.12);
+  }
+  .card2 { background: var(--card2); border-radius: var(--r-lg); padding: 14px 16px; margin: 12px 10px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row.wrap { flex-wrap: wrap; }
+  .avatar {
+    width: 50px; height: 50px; border-radius: 50%;
+    background: linear-gradient(135deg,#e8597a,#f39b6c);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #fff; font-size: 17px; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,.18);
+    overflow: hidden;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .avatar.lg { width: 96px; height: 96px; font-size: 34px; border-width: 3px; }
+  .avatar.sm { width: 38px; height: 38px; font-size: 14px; border-width: 1px; }
+  .tabs {
+    display: flex; gap: 6px; background: var(--card);
+    border-radius: var(--r-pill); padding: 5px; margin: 12px 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.10);
+  }
+  .tabs a {
+    flex: 1; text-align: center; padding: 10px 8px;
+    border-radius: var(--r-pill); color: var(--muted);
+    font-weight: 700; font-size: 14px;
+  }
+  .tabs a.active { background: var(--card2); color: var(--blue); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px; padding: 11px 22px; border-radius: var(--r-pill);
+    background: var(--blue); color: #fff; border: none;
+    font: inherit; font-weight: 700; cursor: pointer;
+    transition: transform .15s ease, filter .2s ease;
+  }
+  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn:active { transform: scale(.97); }
+  .btn.ghost { background: var(--card2); color: var(--text); }
+  .btn.danger { background: var(--red); }
+  .btn.small { padding: 7px 14px; font-size: 13px; }
+  .btn.block { width: 100%; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  input, textarea, select {
+    width: 100%; font: inherit; padding: 14px 18px;
+    border-radius: var(--r-pill); border: 1.5px solid var(--border);
+    background: var(--card2); color: var(--text);
+  }
+  textarea { border-radius: var(--r-lg); resize: vertical; }
+  input:focus, textarea:focus, select:focus {
+    outline: none; border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(46,166,255,.18);
+  }
+  .card form p { margin: 10px 0; }
+  .bottom {
+    position: fixed; left: 10px; right: 10px; bottom: 10px;
+    max-width: 500px; margin: 0 auto;
+    display: flex; height: 70px; padding: 6px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+    background: var(--header); border-radius: var(--r-pill);
+    box-shadow: 0 -4px 24px rgba(0,0,0,.28); z-index: 30;
+  }
+  .bottom a {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px;
+    color: var(--muted); font-size: 10px; font-weight: 700;
+    border-radius: var(--r-pill);
+  }
+  .bottom a svg { width: 22px; height: 22px; fill: currentColor; }
+  .bottom a.active { background: var(--card2); color: var(--blue); }
+  .bubble {
+    padding: 11px 15px; border-radius: var(--r-lg); margin: 7px 0;
+    max-width: 82%; word-wrap: break-word; background: var(--msg-other);
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+  }
+  .bubble.me { margin-left: auto; background: var(--msg-me); border-bottom-right-radius: 8px; }
+  .bubble.other { border-bottom-left-radius: 8px; }
+  .rarity-common { color: var(--muted); }
+  .rarity-rare { color: #4aa3ff; }
+  .rarity-epic { color: #b36bff; }
+  .rarity-legendary { color: #ffb545; }
+
+  .tg-profile {
+    margin: 10px 10px 0; padding: 16px 16px 22px;
+    border-radius: var(--r-xl); color: #fff; text-align: center;
+    box-shadow: 0 10px 28px rgba(0,0,0,.28); overflow: hidden; position: relative;
+  }
+  .tg-profile::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(255,255,255,.22), transparent 60%);
+    pointer-events: none;
+  }
+  .tg-profile-top { display:flex; justify-content:space-between; font-size:22px; opacity:.9; position: relative; z-index: 1; }
+  .tg-back { color:#fff; text-decoration:none; }
+  .tg-avatar-wrap { position: relative; width: 130px; height: 130px; margin: 8px auto 10px; z-index: 1; }
+  .tg-avatar {
+    width: 104px; height: 104px; border-radius: 50%;
+    position: absolute; left: 13px; top: 13px;
+    background: rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center;
+    font-size: 40px; font-weight: 800; border: 3px solid rgba(255,255,255,.45);
+    backdrop-filter: blur(6px);
+    overflow: hidden;
+  }
+  .tg-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .floating-gifts { position: absolute; inset: 0; pointer-events: none; }
+  .floating-gift {
+    position: absolute;
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.35);
+    box-shadow: 0 4px 10px rgba(0,0,0,.35);
+    animation: orbit 4.5s ease-in-out infinite;
+    overflow: hidden;
+  }
+  .floating-gift svg { width: 20px; height: 20px; }
+  .floating-gift.g1 { left: 0; top: 10px; animation-delay: 0s; }
+  .floating-gift.g2 { right: 0; top: 20px; animation-delay: .6s; }
+  .floating-gift.g3 { left: 2px; bottom: 8px; animation-delay: 1.2s; }
+  .floating-gift.g4 { right: 4px; bottom: 12px; animation-delay: 1.8s; }
+  .floating-gift.g5 { left: 48px; top: -6px; animation-delay: 2.2s; }
+  .floating-gift.g6 { right: 48px; top: -4px; animation-delay: 2.8s; }
+  .floating-gift.g7 { left: 48px; bottom: -6px; animation-delay: 3.2s; }
+  .floating-gift.g8 { right: 48px; bottom: -4px; animation-delay: 3.8s; }
+  @keyframes orbit {
+    0%,100% { transform: translateY(0) rotate(-6deg) scale(1); }
+    50% { transform: translateY(-8px) rotate(6deg) scale(1.12); }
+  }
+  .tg-badge {
+    display:inline-block; background: rgba(0,0,0,.28); padding: 4px 14px;
+    border-radius: var(--r-pill); font-size: 12px; margin-bottom: 6px;
+    position: relative; z-index: 1;
+  }
+  .tg-name { margin: 4px 0 2px; font-size: 23px; position: relative; z-index: 1; }
+  .tg-status { font-size: 13px; opacity: .9; position: relative; z-index: 1; }
+  .tg-actions { display:flex; gap:8px; margin: 16px 0 8px; position: relative; z-index: 1; }
+  .tg-action {
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+    background: rgba(255,255,255,.18); color:#fff; padding:12px 4px;
+    border-radius: var(--r-md); text-decoration:none; font-size: 12px;
+    border: none; cursor: pointer; font-family: inherit;
+  }
+  .tg-action:hover { background: rgba(255,255,255,.28); transform: translateY(-2px); }
+  .tg-action span { font-size: 21px; }
+  .tg-card {
+    background: rgba(0,0,0,.3); border-radius: var(--r-lg); padding: 16px;
+    text-align:left; margin-top: 12px; position: relative; z-index: 1;
+  }
+  .tg-label { color: rgba(255,255,255,.7); font-size: 12px; margin-top: 12px; }
+  .tg-btn {
+    display:block; width:100%; margin-top: 14px;
+    background: rgba(255,255,255,.22); color:#fff; text-align:center;
+    padding: 12px; border-radius: var(--r-pill); text-decoration:none; border:none;
+    font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .tg-btn.small { padding: 8px 14px; width:auto; display:inline-block; margin-top: 0; }
+
+  .gift-grid {
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap:12px; perspective: 900px;
+  }
+  .gift-card {
+    position: relative;
+    border-radius: var(--r-md);
+    padding: 14px 8px 12px;
+    text-align:center;
+    color:#fff;
+    cursor:pointer;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    box-shadow: 0 12px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35);
+    transition: transform .35s ease, box-shadow .35s ease;
+    border: 1px solid rgba(255,255,255,.18);
+  }
+  .gift-card::before {
+    content:""; position:absolute; inset:0;
+    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.4), transparent 55%);
+    pointer-events:none; z-index: 2;
+  }
+  .gift-card:hover {
+    transform: rotateX(10deg) rotateY(-12deg) translateZ(12px) scale(1.04);
+    box-shadow: 0 20px 36px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .gift-svg {
+    width: 64px; height: 64px; margin: 0 auto;
+    display:block;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,.5));
+    animation: float3d 3.2s ease-in-out infinite;
+    transform: translateZ(22px);
+    position: relative; z-index: 3;
+  }
+  @keyframes float3d {
+    0%,100% { transform: translateZ(22px) rotateY(-10deg); }
+    50% { transform: translateZ(28px) rotateY(10deg); }
+  }
+  .gift-name { font-size: 12px; margin-top: 8px; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,.6); position: relative; z-index: 3; }
+  .gift-sub { font-size: 11px; opacity: .85; position: relative; z-index: 3; }
+
+  .modal {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.65);
+    z-index:100; align-items:center; justify-content:center; padding:16px;
+  }
+  .modal-card {
+    background: var(--card); border-radius: var(--r-xl); padding: 18px;
+    max-width: 420px; width: 100%;
+    animation: modalIn .25s ease;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+  .gift-preview {
+    border-radius: var(--r-lg); padding: 26px; text-align:center;
+    background: var(--card2);
+    position: relative; overflow: hidden;
+  }
+  .gift-big { width: 110px; height: 110px; margin: 0 auto; animation: bounce 1.6s infinite; filter: drop-shadow(0 12px 18px rgba(0,0,0,.5)); }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .gift-meta { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin:14px 0; }
+  .gift-meta div { background: var(--card2); border-radius: var(--r-sm); padding:10px 12px; }
+  .gift-meta span { display:block; color: var(--muted); font-size: 11px; }
+  .gift-meta strong { font-size: 13px; }
+
+  .gift-bubble { max-width: 74%; }
+  .gift-anim {
+    position:relative; border-radius: var(--r-lg); padding: 18px; text-align:center;
+    overflow:hidden; margin-bottom:8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .gift-anim .gift-svg { width: 64px; height: 64px; }
+  .gift-sparkle {
+    position:absolute; font-size:16px; right:12px; top:10px;
+    animation: sparkle 1.5s infinite alternate;
+  }
+  @keyframes sparkle { from { opacity:.3; transform:scale(.9);} to {opacity:1; transform:scale(1.25);} }
+
+  .contact-item {
+    display:flex; align-items:center; gap:12px;
+    padding: 12px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .contact-item:last-child { border-bottom: none; }
+  .contact-name { font-weight: 700; }
+  .contact-sub { color: var(--muted); font-size: 13px; }
+
+  .snow-bg {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    border-radius: inherit; z-index: 1;
+  }
+  .snow-bg span {
+    position: absolute; top: -10px;
+    width: 4px; height: 4px; border-radius: 50%;
+    background: #fff; opacity: .85;
+    animation: snowfall linear infinite;
+  }
+  @keyframes snowfall {
+    0%   { transform: translateY(-10px) translateX(0); opacity: 0; }
+    20%  { opacity: 1; }
+    100% { transform: translateY(140px) translateX(var(--drift, 10px)); opacity: .1; }
+  }
+  .snow-bg span:nth-child(1) { left: 8%;  animation-duration: 4.5s; animation-delay: 0s;   --drift: 12px; }
+  .snow-bg span:nth-child(2) { left: 22%; animation-duration: 5.8s; animation-delay: 1.2s; --drift: -8px; }
+  .snow-bg span:nth-child(3) { left: 38%; animation-duration: 4.2s; animation-delay: .5s;  --drift: 14px; }
+  .snow-bg span:nth-child(4) { left: 54%; animation-duration: 6.0s; animation-delay: 2.0s; --drift: -10px; }
+  .snow-bg span:nth-child(5) { left: 70%; animation-duration: 5.0s; animation-delay: .8s;  --drift: 10px; }
+  .snow-bg span:nth-child(6) { left: 86%; animation-duration: 4.8s; animation-delay: 1.6s; --drift: -12px; }
+  .snow-bg span:nth-child(7) { left: 15%; animation-duration: 6.5s; animation-delay: 2.6s; --drift: 8px; }
+  .snow-bg span:nth-child(8) { left: 62%; animation-duration: 5.4s; animation-delay: 3.2s; --drift: -6px; }
+
+  .gift-modal-anim { animation: giftPop .45s cubic-bezier(.2,.9,.3,1.4); }
+  @keyframes giftPop {
+    0%   { transform: scale(.4) rotate(-25deg); opacity: 0; }
+    60%  { transform: scale(1.15) rotate(10deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .gift-glow {
+    box-shadow: 0 0 40px 10px rgba(255,255,255,.25), 0 0 80px 25px rgba(120,180,255,.2);
+    border-radius: 24px;
+  }
+  @media (max-width: 640px) {
+    .top { gap: 6px; font-size: 14px; }
+    input, textarea, button { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<nav class="top">
+  <strong class="title">⭐ STARS</strong>
+  {% if me %}
+  <form class="search" method="get" action="{{ url_for('search') }}">
+    <input type="search" name="q" placeholder="Поиск людей…" value="{{ request.args.get('q','') }}">
+  </form>
+  <a class="icon-btn" href="{{ url_for('channels') }}" title="Каналы">
+    <svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10H3zm14.5 2c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+  </a>
+  <a class="icon-btn" href="{{ url_for('shop') }}" title="Магазин">
+    <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2z"/></svg>
+  </a>
+  {% if me.is_admin %}
+  <a class="icon-btn" href="{{ url_for('admin_panel') }}" title="Админ">
+    <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+  </a>
+  {% endif %}
+  <button class="icon-btn" onclick="toggleTheme()" title="Тема">
+    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+  </button>
+  {% else %}
+  <a href="{{ url_for('login') }}">Вход</a>
+  <a href="{{ url_for('register') }}">Регистрация</a>
+  <button class="icon-btn" onclick="toggleTheme()">🌓</button>
+  {% endif %}
+</nav>
+{% with msgs = get_flashed_messages() %}
+  {% if msgs %}<div class="card">{% for m in msgs %}<div>{{ m }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+{% block content %}{% endblock %}
+<div class="bottom">
+  <a href="{{ url_for('feed') }}" class="{{ 'active' if request.endpoint == 'feed' else '' }}">
+    <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+    Лента
+  </a>
+  <a href="{{ url_for('channels') }}" class="{{ 'active' if request.endpoint in ['channels','channel_view','create_channel'] else '' }}">
+    <svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10H3zm14.5 2c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+    Каналы
+  </a>
+  <a href="{{ url_for('chat_list') }}" class="{{ 'active' if request.endpoint in ['chat_list','chat_with'] else '' }}">
+    <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+    Чаты
+  </a>
+  <a href="{{ url_for('shop') }}" class="{{ 'active' if request.endpoint == 'shop' else '' }}">
+    <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2z"/></svg>
+    Магазин
+  </a>
+  <a href="{{ url_for('profile', username=me.username) if me else url_for('login') }}"
+     class="{{ 'active' if request.endpoint == 'profile' else '' }}">
+    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+    Профиль
+  </a>
+</div>
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const cur = html.getAttribute('data-theme') || 'dark';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('stars_theme', next);
+  }
+  (function () {
+    const saved = localStorage.getItem('stars_theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  })();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>"""
+
+FEED_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <form method="post" action="{{ url_for('create_post') }}">
+    <textarea name="content" rows="3" maxlength="1000" placeholder="Что нового, {{ me.username }}?" style="width:100%"></textarea>
+    <button class="btn" type="submit" style="margin-top:8px;">Опубликовать</button>
+  </form>
+</div>
+{% for p in posts %}
+  <div class="card">
+    <div class="row">
+      <div class="avatar sm">
+        {% if p.avatar_data %}<img src="{{ p.avatar_data }}" alt="">{% else %}{{ p.avatar_emoji or (p.username[0]|upper) }}{% endif %}
+      </div>
+      <a href="{{ url_for('profile', username=p.username) }}"><strong>@{{ p.username }}</strong></a>
+      {% if p.display_name %}<span class="muted">· {{ p.display_name }}</span>{% endif %}
+      <span class="muted">{{ p.created_at|fmt_time }}</span>
+    </div>
+    <p>{{ p.content }}</p>
+    <div class="row">
+      <form method="post" action="{{ url_for('toggle_like', post_id=p.id) }}">
+        <button class="btn ghost small">{{ '❤️' if p.liked else '🤍' }} {{ p.likes_count }}</button>
+      </form>
+      <a class="btn ghost small" href="{{ url_for('post_detail', post_id=p.id) }}">💬 {{ p.comments_count }}</a>
+    </div>
+  </div>
+{% else %}
+  <div class="card"><p class="muted">Пока пусто. Напиши первый пост!</p></div>
+{% endfor %}
+{% endblock %}"""
+
+LOGIN_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:40px auto;">
+  <h2>Вход</h2>
+  <form method="post">
+    <p><input name="username" placeholder="username" required></p>
+    <p><input name="password" type="password" placeholder="пароль" required></p>
+    <button class="btn block">Войти</button>
+  </form>
+  <p class="muted" style="text-align:center;margin-top:12px;">Нет аккаунта? <a href="{{ url_for('register') }}">Регистрация</a></p>
+</div>
+{% endblock %}"""
+
+REGISTER_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:40px auto;">
+  <h2>Регистрация</h2>
+  <form method="post">
+    <p><input name="username" placeholder="username" required></p>
+    <p><input name="password" type="password" placeholder="пароль (минимум 6)" required></p>
+    <p><input name="phone" placeholder="номер телефона (например +7 999 123-45-67)" required></p>
+    <p class="muted">Номер сохранится навсегда и не изменится.</p>
+    <button class="btn block">Создать аккаунт</button>
+  </form>
+  <p class="muted" style="text-align:center;margin-top:12px;">Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+</div>
+{% endblock %}"""
+
+PROFILE_HTML = """{% extends "base.html" %}
+{% block content %}
+{% set bg = BG_STYLES.get(user.bg_theme, BG_STYLES['green']) %}
+{% set pattern = BG_PATTERNS.get(user.bg_theme, '') %}
+<div class="tg-profile" style="background: {{ pattern }}, {{ bg }};">
+  <div class="tg-profile-top">
+    <a href="{{ url_for('contacts') }}" class="tg-back">←</a>
+    <span>⋮</span>
+  </div>
+  <div class="tg-avatar-wrap">
+    <div class="tg-avatar">
+      {% if user.avatar_data %}<img src="{{ user.avatar_data }}" alt="avatar">{% else %}{{ user.avatar_emoji or (user.username[0]|upper) }}{% endif %}
+    </div>
+    {% if floating %}
+    <div class="floating-gifts">
+      {% for g in floating %}
+        <span class="floating-gift g{{ loop.index }}" title="{{ g.name }}">{{ GIFT_SVGS.get(g.code, '')|safe }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% if user.is_admin %}<div class="tg-badge">Creator #{{ user.id }}</div>{% endif %}
+  <h1 class="tg-name">{{ user.display_name or user.username }}</h1>
+  <div class="tg-status">🛡️ {{ user.last_seen|last_seen }}</div>
+  <div class="tg-actions">
+    <a class="tg-action" href="{{ url_for('chat_with', username=user.username) }}"><span>💬</span>Чат</a>
+    <button class="tg-action" onclick="showToast('Уведомления включены')"><span>🔕</span>Звук</button>
+    <button class="tg-action" onclick="showToast('Звонок недоступен')"><span>📞</span>Звонок</button>
+    <a class="tg-action" href="{{ url_for('shop') }}"><span>🎁</span>Подарок</a>
+  </div>
+  <div class="tg-card">
+    <div><strong>{{ user.display_name or user.username }}</strong></div>
+    <div class="tg-label">Телефон</div>
+    <div>{{ user.phone or "не указан" }}</div>
+    <div class="tg-label">О себе</div>
+    <div>{{ user.bio or "—" }}</div>
+    <div class="tg-label">Имя пользователя</div>
+    <div>@{{ user.username }}</div>
+    <div class="tg-label">День рождения</div>
+    <div>{{ user.birth_date or "—" }}</div>
+    <div class="tg-label">Часы работы</div>
+    <div>{{ user.work_hours or "—" }}</div>
+  </div>
+  {% if me and me.id == user.id %}
+    <a class="tg-btn" href="{{ url_for('settings') }}">✏️ Изменить</a>
+  {% elif me %}
+    <div class="row" style="justify-content:center;gap:8px;padding:8px 12px;">
+      <form method="post" action="{{ url_for('toggle_follow', username=user.username) }}">
+        <button class="tg-btn small">{{ 'Отписаться' if is_following else 'Подписаться' }}</button>
+      </form>
+      <a class="tg-btn small" href="{{ url_for('chat_with', username=user.username) }}">Написать</a>
+    </div>
+  {% endif %}
+</div>
+<div class="tabs">
+  <a class="active" href="#posts">Публикации</a>
+  <a href="#gifts">Подарки</a>
+  <a href="#channels">Каналы</a>
+</div>
+{% if channels %}
+<div id="channels" class="card">
+  <h3>📢 Каналы</h3>
+  {% for ch in channels %}
+    <a class="contact-item" href="{{ url_for('channel_view', name=ch.name) }}" style="text-decoration:none;color:inherit;">
+      <div class="avatar sm">📢</div>
+      <div style="flex:1">
+        <div class="contact-name">{{ ch.title }}</div>
+        <div class="contact-sub">@{{ ch.name }} · {{ ch.members }} подписчиков</div>
+      </div>
+      <span class="muted">→</span>
+    </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% if me and me.id != user.id %}
+<div class="card" id="giftCatalog">
+  <h3>🎁 Подарить</h3>
+  <p class="muted">Баланс: {{ me.stars_balance }} ⭐</p>
+  <div class="gift-grid">
+    {% for g in gift_catalog %}
+      {% set left = g.max_supply - g.sold if g.max_supply else 1 %}
+      {% if left > 0 %}
+      <form method="post" action="{{ url_for('send_gift', username=user.username, gift_id=g.id) }}" style="margin:0;">
+        <button type="submit" class="gift-card"
+                style="width:100%;border:none;background: {{ BG_PATTERNS.get(g.bg_style, '') }}, {{ BG_STYLES.get(g.bg_style, BG_STYLES['black']) }};"
+                {% if me.stars_balance < g.price %}disabled{% endif %}
+                title="{{ g.name }} — {{ g.price }} ⭐">
+          {% if g.code in LIMITED_CODES %}
+            <div class="snow-bg"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          {% endif %}
+          <span class="gift-svg">{{ GIFT_SVGS.get(g.code, '')|safe }}</span>
+          <div class="gift-name">{{ g.name }}</div>
+          <div class="gift-sub">{{ g.price }} ⭐</div>
+          {% if g.max_supply %}<div class="gift-sub">{{ g.sold }}/{{ g.max_supply }}</div>{% endif %}
+        </button>
+      </form>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+<div id="gifts" class="card">
+  <h3>🎁 Подарки</h3>
+  {% if gifts %}
+    <div class="gift-grid">
+      {% for g in gifts %}
+        <div class="gift-card"
+             style="background: {{ BG_PATTERNS.get(g.bg_style, '') }}, {{ BG_STYLES.get(g.bg_style, BG_STYLES['black']) }};"
+             onclick="openGift('{{ GIFT_SVGS.get(g.code, '')|e }}','{{ g.name }}','{{ g.model }}','{{ g.pattern }}','{{ g.bg_style }}','{{ g.max_supply }}','{{ g.serial_no }}','{{ g.description|e }}','{{ g.code }}')">
+          {% if g.code in LIMITED_CODES %}
+            <div class="snow-bg"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          {% endif %}
+          <span class="gift-svg">{{ GIFT_SVGS.get(g.code, '')|safe }}</span>
+          <div class="gift-name">{{ g.name }}</div>
+          {% if g.serial_no and g.max_supply %}<div class="gift-sub">#{{ g.serial_no }}/{{ g.max_supply }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">Подарков нет.</p>
+  {% endif %}
+</div>
+<div id="posts" class="card">
+  <h3>Публикации</h3>
+  {% for p in posts %}
+    <div style="border-bottom:1px solid var(--border);padding:10px 0;">
+      <span class="muted">{{ p.created_at|fmt_time }}</span>
+      <p>{{ p.content }}</p>
+      <div class="row">
+        <form method="post" action="{{ url_for('toggle_like', post_id=p.id) }}">
+          <button class="btn ghost small">{{ '❤️' if p.liked else '🤍' }} {{ p.likes_count }}</button>
+        </form>
+        <a class="btn ghost small" href="{{ url_for('post_detail', post_id=p.id) }}">💬 {{ p.comments_count }}</a>
+      </div>
+    </div>
+  {% else %}
+    <p class="muted">Постов пока нет.</p>
+  {% endfor %}
+</div>
+<div id="giftModal" class="modal" onclick="if(event.target===this)closeGift()">
+  <div class="modal-card">
+    <div id="giftPreview" class="gift-preview">
+      <div id="giftBig" class="gift-big"></div>
+      <div id="giftSnow" class="snow-bg" style="display:none;">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <h2 id="giftTitle"></h2>
+    <p id="giftDesc" class="muted"></p>
+    <div class="gift-meta">
+      <div><span>Модель</span><strong id="giftModel"></strong></div>
+      <div><span>Узор</span><strong id="giftPattern"></strong></div>
+      <div><span>Фон</span><strong id="giftBg"></strong></div>
+      <div><span>Тираж</span><strong id="giftSupply"></strong></div>
+    </div>
+    <button class="btn block" onclick="closeGift()">ОК</button>
+  </div>
+</div>
+<div id="toast" style="position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:#2ea6ff;color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:all .3s ease;z-index:999;"></div>
+<script>
+const LIMITED = {{ LIMITED_CODES|list|tojson }};
+function openGift(svg, name, model, pattern, bg, supply, serial, desc, code) {
+  const big = document.getElementById('giftBig');
+  const snow = document.getElementById('giftSnow');
+  const preview = document.getElementById('giftPreview');
+  big.innerHTML = svg;
+  big.classList.add('gift-modal-anim');
+  preview.classList.toggle('gift-glow', LIMITED.includes(code));
+  snow.style.display = LIMITED.includes(code) ? 'block' : 'none';
+  document.getElementById('giftTitle').textContent = name + (serial && supply ? ' #' + serial + '/' + supply : '');
+  document.getElementById('giftDesc').textContent = desc || '—';
+  document.getElementById('giftModel').textContent = model || '—';
+  document.getElementById('giftPattern').textContent = pattern || '—';
+  const map = {black:'Чёрный',red:'Красный',green:'Лес',pink:'Розовый',purple:'Фиолетовый',blue:'Синий',gold:'Золото',silver:'Серебро',brown:'Дерево',yellow:'Жёлтый',orange:'Оранжевый',cyan:'Циан'};
+  document.getElementById('giftBg').textContent = map[bg] || bg || '—';
+  document.getElementById('giftSupply').textContent = supply ? serial + '/' + supply : '∞';
+  document.getElementById('giftModal').style.display = 'flex';
+  setTimeout(() => big.classList.remove('gift-modal-anim'), 600);
+}
+function closeGift() {
+  document.getElementById('giftModal').style.display = 'none';
+  document.getElementById('giftBig').classList.remove('gift-modal-anim');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity = '1';
+  t.style.transform = 'translateX(-50%) translateY(0)';
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(20px)'; }, 2000);
+}
+</script>
+{% endblock %}"""
+
+SETTINGS_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>⚙️ Настройки профиля</h2>
+  <form method="post" enctype="multipart/form-data">
+    <p><label>Новый @username (необязательно)</label>
+       <input name="new_username" placeholder="оставь пустым, чтобы не менять" value=""></p>
+    <p><label>Отображаемое имя</label>
+       <input name="display_name" value="{{ me.display_name or '' }}"></p>
+    <p><label>О себе</label>
+       <textarea name="bio" rows="3">{{ me.bio or '' }}</textarea></p>
+    <p><label>Телефон</label>
+       {% if me.is_admin %}
+         <input name="phone" value="{{ me.phone or '' }}" placeholder="+7 (___) ___-__-__">
+       {% else %}
+         <input value="{{ me.phone or '' }}" readonly style="opacity:.6;cursor:not-allowed;">
+       {% endif %}
+    </p>
+    <p class="muted">
+      {% if me.is_admin %}Админ может менять номер.{% else %}Номер телефона задаётся один раз.{% endif %}
+    </p>
+    <p><label>День рождения</label>
+       <input name="birth_date" value="{{ me.birth_date or '' }}" placeholder="18 дек."></p>
+    <p><label>Часы работы</label>
+       <input name="work_hours" value="{{ me.work_hours or '' }}" placeholder="08:00 – 04:00"></p>
+    <p><label>Фон профиля</label>
+      <select name="bg_theme">
+        {% for code in BG_STYLES.keys() %}
+          <option value="{{ code }}" {% if me.bg_theme == code %}selected{% endif %}>{{ code }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <p><label>Аватарка: загрузить фото</label>
+       <input type="file" name="avatar_file" accept="image/*"></p>
+    <p><label>Или эмодзи-аватар (если фото нет)</label>
+       <input name="avatar_emoji" maxlength="8" value="{{ me.avatar_emoji or '' }}" placeholder="🇷🇺"></p>
+    <button class="btn block">Сохранить</button>
+  </form>
+</div>
+<div class="card">
+  <a class="btn ghost block" href="{{ url_for('transactions') }}">История операций</a>
+  <a class="btn ghost block" href="{{ url_for('logout') }}" style="margin-top:8px;">Выйти</a>
+</div>
+{% endblock %}"""
+
+SHOP_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>🛍 Магазин подарков</h2>
+  <p class="muted">Баланс: <strong>{{ me.stars_balance }} ⭐</strong></p>
+</div>
+{% for g in gifts %}
+  <div class="card row">
+    <div class="gift-card"
+         style="width:110px;flex-shrink:0;background: {{ BG_PATTERNS.get(g.bg_style, '') }}, {{ BG_STYLES.get(g.bg_style, BG_STYLES['black']) }};"
+         onclick="openGift('{{ GIFT_SVGS.get(g.code, '')|e }}','{{ g.name }}','{{ g.model }}','{{ g.pattern }}','{{ g.bg_style }}','{{ g.max_supply }}','{{ g.sold }}','{{ g.description|e }}','{{ g.code }}')">
+      {% if g.code in LIMITED_CODES %}
+        <div class="snow-bg"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      {% endif %}
+      <span class="gift-svg">{{ GIFT_SVGS.get(g.code, '')|safe }}</span>
+      <div class="gift-name">{{ g.name }}</div>
+    </div>
+    <div style="flex:1">
+      <strong>{{ g.name }}</strong>
+      <span class="muted rarity-{{ g.rarity }}">· {{ g.rarity }}</span>
+      {% if g.max_supply %}<span class="muted">· {{ g.sold }}/{{ g.max_supply }}</span>{% endif %}
+      <br>
+      <span class="muted">{{ g.description }}</span><br>
+      <span class="muted">{{ g.price }} ⭐</span>
+    </div>
+    {% if g.max_supply and g.sold >= g.max_supply %}
+      <span class="muted">распродано</span>
+    {% else %}
+      <form method="post" action="{{ url_for('buy_gift', gift_id=g.id) }}">
+        <button class="btn" {% if me.stars_balance < g.price %}disabled{% endif %}>Купить</button>
+      </form>
+    {% endif %}
+    {% if owned_map.get(g.id) %}<span class="muted">×{{ owned_map[g.id] }}</span>{% endif %}
+  </div>
+{% endfor %}
+<div id="giftModal" class="modal" onclick="if(event.target===this)closeGift()">
+  <div class="modal-card">
+    <div id="giftPreview" class="gift-preview">
+      <div id="giftBig" class="gift-big"></div>
+      <div id="giftSnow" class="snow-bg" style="display:none;">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <h2 id="giftTitle"></h2>
+    <p id="giftDesc" class="muted"></p>
+    <div class="gift-meta">
+      <div><span>Модель</span><strong id="giftModel"></strong></div>
+      <div><span>Узор</span><strong id="giftPattern"></strong></div>
+      <div><span>Фон</span><strong id="giftBg"></strong></div>
+      <div><span>Тираж</span><strong id="giftSupply"></strong></div>
+    </div>
+    <button class="btn block" onclick="closeGift()">ОК</button>
+  </div>
+</div>
+<script>
+const LIMITED = {{ LIMITED_CODES|list|tojson }};
+function openGift(svg, name, model, pattern, bg, supply, sold, desc, code) {
+  const big = document.getElementById('giftBig');
+  const snow = document.getElementById('giftSnow');
+  const preview = document.getElementById('giftPreview');
+  big.innerHTML = svg;
+  big.classList.add('gift-modal-anim');
+  preview.classList.toggle('gift-glow', LIMITED.includes(code));
+  snow.style.display = LIMITED.includes(code) ? 'block' : 'none';
+  document.getElementById('giftTitle').textContent = name + (supply ? ' (' + sold + '/' + supply + ')' : '');
+  document.getElementById('giftDesc').textContent = desc || '—';
+  document.getElementById('giftModel').textContent = model || '—';
+  document.getElementById('giftPattern').textContent = pattern || '—';
+  const map = {black:'Чёрный',red:'Красный',green:'Лес',pink:'Розовый',purple:'Фиолетовый',blue:'Синий',gold:'Золото',silver:'Серебро',brown:'Дерево',yellow:'Жёлтый',orange:'Оранжевый',cyan:'Циан'};
+  document.getElementById('giftBg').textContent = map[bg] || bg || '—';
+  document.getElementById('giftSupply').textContent = supply ? sold + '/' + supply : '∞';
+  document.getElementById('giftModal').style.display = 'flex';
+  setTimeout(() => big.classList.remove('gift-modal-anim'), 600);
+}
+function closeGift() {
+  document.getElementById('giftModal').style.display = 'none';
+  document.getElementById('giftBig').classList.remove('gift-modal-anim');
+}
+</script>
+{% endblock %}"""
+
+CHAT_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card row">
+  <a href="{{ url_for('chat_list') }}">←</a>
+  <div class="avatar sm">
+    {% if other.avatar_data %}<img src="{{ other.avatar_data }}" alt="">{% else %}{{ other.avatar_emoji or (other.username[0]|upper) }}{% endif %}
+  </div>
+  <div style="flex:1">
+    <strong>@{{ other.username }}</strong>
+    <div class="muted">{{ other.last_seen|last_seen }}</div>
+  </div>
+  <a href="{{ url_for('profile', username=other.username) }}" class="btn ghost small">Профиль</a>
+</div>
+<div class="card">
+  {% for m in messages %}
+    {% if m.gift_id %}
+      <div class="bubble gift-bubble {{ 'me' if m.sender_id == me.id else 'other' }}">
+        <div class="gift-anim" style="background: {{ BG_PATTERNS.get(m.gift_bg, '') }}, {{ BG_STYLES.get(m.gift_bg, BG_STYLES['black']) }};">
+          {% if m.gift_code in LIMITED_CODES %}
+            <div class="snow-bg"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          {% endif %}
+          <span class="gift-svg">{{ GIFT_SVGS.get(m.gift_code, m.gift_emoji)|safe }}</span>
+          <div class="gift-sparkle">✨</div>
+        </div>
+        <div><strong>{{ m.gift_name }}</strong></div>
+        <div class="muted">{{ m.created_at|fmt_time }}</div>
+      </div>
+    {% else %}
+      <div class="bubble {{ 'me' if m.sender_id == me.id else 'other' }}">
+        {% if m.username == 'swill' %}{{ m.content|safe }}{% else %}{{ m.content }}{% endif %}
+        <div class="muted" style="font-size:.75rem">{{ m.created_at|fmt_time }}</div>
+      </div>
+    {% endif %}
+  {% else %}
+    <p class="muted">Сообщений нет. Напиши первым.</p>
+  {% endfor %}
+</div>
+<div class="card">
+  <form method="post" action="{{ url_for('send_message', chat_id=chat.id) }}" class="row">
+    <input name="content" placeholder="Сообщение..." style="flex:1" required>
+    <button class="btn" type="submit">➤</button>
+  </form>
+</div>
+{% endblock %}"""
+
+CHAT_LIST_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card"><h2>💬 Чаты</h2></div>
+<div class="card">
+  <a href="{{ url_for('chat_with', username='swill') }}" class="contact-item" style="text-decoration:none;color:inherit;">
+    <div class="avatar sm">🤖</div>
+    <div style="flex:1">
+      <div class="contact-name">SWILL</div>
+      <div class="contact-sub">ИИ-помощник · музыка и очистка чатов</div>
+    </div>
+    <span class="muted">→</span>
+  </a>
+</div>
+<div class="card">
+  {% for it in items %}
+    <a href="{{ url_for('chat_with', username=it.other.username) }}" class="contact-item" style="text-decoration:none;color:inherit;">
+      <div class="avatar sm">
+        {% if it.other.avatar_data %}<img src="{{ it.other.avatar_data }}" alt="">{% else %}{{ it.other.avatar_emoji or (it.other.username[0]|upper) }}{% endif %}
+      </div>
+      <div style="flex:1">
+        <div class="contact-name">@{{ it.other.username }}</div>
+        <div class="contact-sub">{% if it.last %}{{ it.last.content[:50] }}{% if it.last.content|length > 50 %}…{% endif %}{% else %}нет сообщений{% endif %}</div>
+      </div>
+      {% if it.last %}<span class="muted">{{ it.last.created_at|fmt_time }}</span>{% endif %}
+    </a>
+  {% else %}
+    <p class="muted">Чатов пока нет. Найди человека в «Контактах» и напиши.</p>
+  {% endfor %}
+</div>
+{% endblock %}"""
+
+CHANNELS_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card row">
+  <h2 style="flex:1">📢 Каналы</h2>
+  <a class="btn" href="{{ url_for('create_channel') }}">+ Создать</a>
+</div>
+{% if my_channels %}
+<div class="card">
+  <h3>Мои каналы</h3>
+  {% for ch in my_channels %}
+    <a class="contact-item" href="{{ url_for('channel_view', name=ch.name) }}" style="text-decoration:none;color:inherit;">
+      <div class="avatar sm">📢</div>
+      <div style="flex:1">
+        <div class="contact-name">{{ ch.title }}</div>
+        <div class="contact-sub">@{{ ch.name }} · {{ ch.members }} подписчиков</div>
+      </div>
+      <span class="muted">→</span>
+    </a>
+  {% endfor %}
+</div>
+{% endif %}
+<div class="card">
+  <h3>Все каналы</h3>
+  {% for ch in all_channels %}
+    <a class="contact-item" href="{{ url_for('channel_view', name=ch.name) }}" style="text-decoration:none;color:inherit;">
+      <div class="avatar sm">📢</div>
+      <div style="flex:1">
+        <div class="contact-name">{{ ch.title }}</div>
+        <div class="contact-sub">@{{ ch.name }} · {{ ch.members }} · @{{ ch.owner_username }}</div>
+      </div>
+      {% if ch.joined %}<span class="muted">✓</span>{% endif %}
+    </a>
+  {% else %}
+    <p class="muted">Каналов пока нет. Создай первый!</p>
+  {% endfor %}
+</div>
+{% endblock %}"""
+
+CHANNEL_CREATE_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>📢 Новый канал</h2>
+  <form method="post">
+    <p><label>Имя канала (@username)</label>
+       <input name="name" placeholder="mychannel" required></p>
+    <p><label>Название</label>
+       <input name="title" placeholder="Мой канал" required></p>
+    <p><label>Описание</label>
+       <textarea name="description" rows="2"></textarea></p>
+    <button class="btn block">Создать</button>
+  </form>
+</div>
+{% endblock %}"""
+
+CHANNEL_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card row">
+  <a href="{{ url_for('channels') }}">←</a>
+  <div class="avatar sm">📢</div>
+  <div style="flex:1">
+    <strong>{{ ch.title }}</strong>
+    <div class="muted">@{{ ch.name }} · {{ members }} подписчиков</div>
+  </div>
+</div>
+{% if ch.description %}
+<div class="card"><p class="muted">{{ ch.description }}</p></div>
+{% endif %}
+<div class="card row">
+  <form method="post" action="{{ url_for('channel_join', name=ch.name) }}">
+    <button class="btn">{{ 'Отписаться' if joined else 'Подписаться' }}</button>
+  </form>
+  {% if me and (me.id == ch.owner_id or me.is_admin) %}
+    <form method="post" action="{{ url_for('channel_delete', name=ch.name) }}">
+      <button class="btn danger small">Удалить канал</button>
+    </form>
+  {% endif %}
+</div>
+{% if me and (me.id == ch.owner_id or me.is_admin) %}
+<div class="card">
+  <form method="post" action="{{ url_for('channel_post', name=ch.name) }}">
+    <textarea name="content" rows="3" placeholder="Пост в канал..." required style="width:100%"></textarea>
+    <button class="btn" style="margin-top:8px;">Опубликовать</button>
+  </form>
+</div>
+{% endif %}
+{% for p in posts %}
+  <div class="card">
+    <div class="row">
+      <a href="{{ url_for('profile', username=p.username) }}"><strong>@{{ p.username }}</strong></a>
+      <span class="muted">{{ p.created_at|fmt_time }}</span>
+    </div>
+    <p>{{ p.content }}</p>
+  </div>
+{% else %}
+  <div class="card"><p class="muted">Постов в канале пока нет.</p></div>
+{% endfor %}
+{% endblock %}"""
+
+ADMIN_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>🛡 Панель создателя</h2>
+  <div class="row" style="margin-bottom:10px;">
+    <a class="btn ghost small" href="{{ url_for('admin_channels') }}">📢 Управление каналами</a>
+  </div>
+  <form method="post" action="{{ url_for('admin_give') }}" class="row wrap">
+    <input name="username" placeholder="username" required style="flex:1">
+    <input name="amount" type="number" placeholder="⭐ (+/−)" required style="width:120px">
+    <button class="btn">Выдать</button>
+  </form>
+</div>
+<div class="card">
+  {% for u in users %}
+    <div class="contact-item">
+      <div class="avatar sm">
+        {% if u.avatar_data %}<img src="{{ u.avatar_data }}">{% else %}{{ u.avatar_emoji or (u.username[0]|upper) }}{% endif %}
+      </div>
+      <div style="flex:1">
+        <strong>@{{ u.username }}</strong>
+        {% if u.is_admin %}<span class="muted">· админ</span>{% endif %}
+        <div class="contact-sub">{{ u.phone or "—" }} · {{ u.created_at|fmt_time }}</div>
+      </div>
+      <span class="muted">{{ u.stars_balance }} ⭐</span>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}"""
+
+ADMIN_CHANNELS_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>🛡 Каналы — админ</h2>
+  <a class="btn ghost" href="{{ url_for('admin_panel') }}">← В админку</a>
+</div>
+{% for ch in channels %}
+  <div class="card row">
+    <div class="avatar sm">📢</div>
+    <div style="flex:1">
+      <strong>{{ ch.title }}</strong>
+      <div class="muted">@{{ ch.name }} · владелец @{{ ch.owner_username }} · {{ ch.members }} подп. · {{ ch.posts }} постов</div>
+    </div>
+    <a class="btn ghost small" href="{{ url_for('channel_view', name=ch.name) }}">Открыть</a>
+    <form method="post" action="{{ url_for('admin_channel_delete', cid=ch.id) }}">
+      <button class="btn danger small">Удалить</button>
+    </form>
+  </div>
+{% else %}
+  <div class="card"><p class="muted">Каналов нет.</p></div>
+{% endfor %}
+{% endblock %}"""
+
+POST_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="row">
+    <a href="{{ url_for('profile', username=post.username) }}"><strong>@{{ post.username }}</strong></a>
+    {% if post.display_name %}<span class="muted">· {{ post.display_name }}</span>{% endif %}
+    <span class="muted">{{ post.created_at|fmt_time }}</span>
+  </div>
+  <p>{{ post.content }}</p>
+  <form method="post" action="{{ url_for('toggle_like', post_id=post.id) }}">
+    <button class="btn ghost small">{{ '❤️' if post.liked else '🤍' }} {{ post.likes_count }}</button>
+  </form>
+</div>
+<div class="card">
+  <h3>Комментарии</h3>
+  {% for c in comments %}
+    <p><a href="{{ url_for('profile', username=c.username) }}"><strong>@{{ c.username }}</strong></a>
+       <span class="muted">{{ c.created_at|fmt_time }}</span><br>{{ c.content }}</p>
+  {% else %}
+    <p class="muted">Комментариев нет.</p>
+  {% endfor %}
+  <form method="post">
+    <textarea name="content" rows="2" maxlength="500" placeholder="Написать комментарий..." style="width:100%"></textarea>
+    <button class="btn" style="margin-top:8px;">Отправить</button>
+  </form>
+</div>
+{% endblock %}"""
+
+SEARCH_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card"><h2>🔍 Поиск: {{ q or "введите запрос" }}</h2></div>
+{% if users %}
+<div class="card">
+  <h3>Люди</h3>
+  {% for u in users %}
+    <div class="contact-item">
+      <div class="avatar sm">{% if u.avatar_data %}<img src="{{ u.avatar_data }}">{% else %}{{ u.avatar_emoji or (u.username[0]|upper) }}{% endif %}</div>
+      <div style="flex:1">
+        <div class="contact-name">@{{ u.username }}</div>
+        {% if u.display_name %}<div class="contact-sub">{{ u.display_name }}</div>{% endif %}
+      </div>
+      <a class="btn small" href="{{ url_for('profile', username=u.username) }}">Профиль</a>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% if posts %}
+<div class="card">
+  <h3>Посты</h3>
+  {% for p in posts %}
+    <div class="contact-item">
+      <div style="flex:1">
+        <div class="contact-name">@{{ p.username }}</div>
+        <div class="contact-sub">{{ p.content[:100] }}{% if p.content|length > 100 %}…{% endif %}</div>
+      </div>
+      <a class="btn small" href="{{ url_for('post_detail', post_id=p.id) }}">Открыть</a>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% if q and not users and not posts %}
+  <div class="card"><p class="muted">Ничего не найдено.</p></div>
+{% endif %}
+{% endblock %}"""
+
+CONTACTS_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>👥 Контакты</h2>
+  <form method="get" action="{{ url_for('search') }}" class="row" style="margin-top:10px;">
+    <input type="search" name="q" placeholder="Найти @username…" style="flex:1">
+    <button class="btn">Найти</button>
+  </form>
+</div>
+<div class="card">
+  <h3>Подписки ({{ following|length }})</h3>
+  {% for u in following %}
+    <div class="contact-item">
+      <div class="avatar sm">{% if u.avatar_data %}<img src="{{ u.avatar_data }}">{% else %}{{ u.avatar_emoji or (u.username[0]|upper) }}{% endif %}</div>
+      <div style="flex:1">
+        <div class="contact-name">@{{ u.username }}</div>
+        <div class="contact-sub">{{ u.display_name or u.last_seen|last_seen }}</div>
+      </div>
+      <a class="btn small" href="{{ url_for('chat_with', username=u.username) }}">Чат</a>
+      <a class="btn ghost small" href="{{ url_for('profile', username=u.username) }}">👤</a>
+    </div>
+  {% else %}
+    <p class="muted">Пока ни на кого не подписан.</p>
+  {% endfor %}
+</div>
+<div class="card">
+  <h3>Подписчики ({{ followers|length }})</h3>
+  {% for u in followers %}
+    <div class="contact-item">
+      <div class="avatar sm">{% if u.avatar_data %}<img src="{{ u.avatar_data }}">{% else %}{{ u.avatar_emoji or (u.username[0]|upper) }}{% endif %}</div>
+      <div style="flex:1">
+        <div class="contact-name">@{{ u.username }}</div>
+        <div class="contact-sub">{{ u.display_name or u.last_seen|last_seen }}</div>
+      </div>
+      <a class="btn small" href="{{ url_for('chat_with', username=u.username) }}">Чат</a>
+      <a class="btn ghost small" href="{{ url_for('profile', username=u.username) }}">👤</a>
+    </div>
+  {% else %}
+    <p class="muted">Подписчиков пока нет.</p>
+  {% endfor %}
+</div>
+{% endblock %}"""
+
+TRANSACTIONS_HTML = """{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>История операций</h2>
+  <p class="muted">Баланс: <strong>{{ me.stars_balance }} ⭐</strong></p>
+</div>
+<div class="card">
+  {% for t in rows %}
+    <div class="contact-item">
+      <span class="muted">{{ t.created_at|fmt_time }}</span>
+      <strong>{{ '+' if t.amount > 0 else '' }}{{ t.amount }} ⭐</strong>
+      <span>{{ t.reason }}</span>
+    </div>
+  {% else %}
+    <p class="muted">Операций нет.</p>
+  {% endfor %}
+</div>
+{% endblock %}"""
+
+TEMPLATES = {
+    "base.html": BASE_HTML,
+    "feed.html": FEED_HTML,
+    "login.html": LOGIN_HTML,
+    "register.html": REGISTER_HTML,
+    "profile.html": PROFILE_HTML,
+    "settings.html": SETTINGS_HTML,
+    "shop.html": SHOP_HTML,
+    "chat.html": CHAT_HTML,
+    "chat_list.html": CHAT_LIST_HTML,
+    "channels.html": CHANNELS_HTML,
+    "channel_create.html": CHANNEL_CREATE_HTML,
+    "channel.html": CHANNEL_HTML,
+    "admin.html": ADMIN_HTML,
+    "admin_channels.html": ADMIN_CHANNELS_HTML,
+    "post.html": POST_HTML,
+    "search.html": SEARCH_HTML,
+    "contacts.html": CONTACTS_HTML,
+    "transactions.html": TRANSACTIONS_HTML,
+}
+
+app.jinja_loader = DictLoader(TEMPLATES)
+
+
+def get_db():
+    if "db" not in g:
+        g.db = sqlite3.connect(DB_PATH)
+        g.db.row_factory = sqlite3.Row
+        g.db.execute("PRAGMA foreign_keys = ON")
+    return g.db
+
+
+@app.teardown_appcontext
+def close_db(exc):
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
 
 
 def now():
@@ -1075,7 +2239,6 @@ try:
     init_db()
 except Exception as e:
     print("init_db error:", e)
-
 
 if __name__ == "__main__":
     init_db()
