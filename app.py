@@ -364,8 +364,6 @@ def bot_reply(db, chat_id, bot_id, text):
     db.commit()
 
 
-# ---------- Поиск и контакты ----------
-
 @app.route("/search")
 @login_required
 def search():
@@ -403,8 +401,6 @@ def contacts():
     """, (uid,)).fetchall()
     return render_template("contacts.html", following=following, followers=followers)
 
-
-# ---------- Лента ----------
 
 @app.route("/")
 @login_required
