@@ -364,6 +364,48 @@ def bot_reply(db, chat_id, bot_id, text):
     db.commit()
 
 
+# ---------- Поиск и контакты ----------
+
+@app.route("/search")
+@login_required
+def search():
+    q = (request.args.get("q") or "").strip()
+    db = get_db()
+    users = []
+    posts = []
+    if q:
+        like = f"%{q}%"
+        users = db.execute(
+            "SELECT * FROM users WHERE username LIKE ? OR display_name LIKE ? OR bio LIKE ? "
+            "ORDER BY username ASC LIMIT 50",
+            (like, like, like),
+        ).fetchall()
+        posts = db.execute(
+            "SELECT p.*, u.username, u.display_name FROM posts p JOIN users u ON u.id = p.user_id "
+            "WHERE p.content LIKE ? ORDER BY p.id DESC LIMIT 50",
+            (like,),
+        ).fetchall()
+    return render_template("search.html", q=q, users=users, posts=posts)
+
+
+@app.route("/contacts")
+@login_required
+def contacts():
+    db = get_db()
+    uid = session["user_id"]
+    following = db.execute("""
+        SELECT u.* FROM follows f JOIN users u ON u.id = f.following_id
+        WHERE f.follower_id = ? ORDER BY u.username ASC
+    """, (uid,)).fetchall()
+    followers = db.execute("""
+        SELECT u.* FROM follows f JOIN users u ON u.id = f.follower_id
+        WHERE f.following_id = ? ORDER BY u.username ASC
+    """, (uid,)).fetchall()
+    return render_template("contacts.html", following=following, followers=followers)
+
+
+# ---------- Лента ----------
+
 @app.route("/")
 @login_required
 def feed():
