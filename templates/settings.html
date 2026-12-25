@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Настройки профиля</h2>
+  <form method="post">
+    <p><label>Отображаемое имя</label>
+       <input name="display_name" value="{{ me.display_name }}"></p>
+    <p><label>О себе</label>
+       <textarea name="bio" rows="2">{{ me.bio }}</textarea></p>
+    <p><label>Телефон</label>
+       <input name="phone" value="{{ me.phone }}"></p>
+    <p><label>День рождения</label>
+       <input name="birth_date" value="{{ me.birth_date }}" placeholder="18 дек."></p>
+    <p><label>Часы работы</label>
+       <input name="work_hours" value="{{ me.work_hours }}" placeholder="08:00 – 04:00"></p>
+    <p><label>Фон профиля</label>
+      <select name="bg_theme">
+        {% for code, style in BG_STYLES.items() %}
+          <option value="{{ code }}" {% if me.bg_theme == code %}selected{% endif %}>{{ code }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <p><label>Эмодзи аватара</label>
+       <input name="avatar_emoji" maxlength="4" value="{{ me.avatar_emoji }}"></p>
+    <button class="btn block">Сохранить</button>
+  </form>
+</div>
+{% endblock %}
