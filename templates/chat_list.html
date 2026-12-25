@@ -4,30 +4,32 @@
   <h2>💬 Чаты</h2>
 </div>
 
-<div class="card row">
-  <div style="flex:1">
-    <a href="{{ url_for('chat_with', username='swill') }}"><strong>🤖 @swill</strong></a>
-    <span class="muted">· ИИ-помощник</span>
-    <div class="muted">удаляет чаты и включает музыку</div>
-  </div>
-  <a href="{{ url_for('chat_with', username='swill') }}">→</a>
+<div class="card">
+  <a href="{{ url_for('chat_with', username='swill') }}" class="contact-item" style="text-decoration:none;color:inherit;">
+    <div class="avatar sm">🤖</div>
+    <div style="flex:1">
+      <div class="contact-name">SWILL</div>
+      <div class="contact-sub">ИИ-помощник · музыка и очистка чатов</div>
+    </div>
+    <span class="muted">→</span>
+  </a>
 </div>
 
-{% for it in items %}
-  <div class="card row">
-    <div style="flex:1">
-      <a href="{{ url_for('chat_with', username=it.other.username) }}"><strong>@{{ it.other.username }}</strong></a>
-      {% if it.other.display_name %}<span class="muted">· {{ it.other.display_name }}</span>{% endif %}
-      {% if it.last %}
-        <div class="muted">{{ it.last.content[:60] }}{% if it.last.content|length > 60 %}…{% endif %}</div>
-        <div class="muted">{{ it.last.created_at|fmt_time }}</div>
-      {% else %}
-        <div class="muted">нет сообщений</div>
-      {% endif %}
-    </div>
-    <a href="{{ url_for('chat_with', username=it.other.username) }}">→</a>
-  </div>
-{% else %}
-  <p class="muted">Других чатов пока нет.</p>
-{% endfor %}
+<div class="card">
+  {% for it in items %}
+    <a href="{{ url_for('chat_with', username=it.other.username) }}" class="contact-item" style="text-decoration:none;color:inherit;">
+      <div class="avatar sm">{{ it.other.avatar_emoji or (it.other.username[0]|upper) }}</div>
+      <div style="flex:1">
+        <div class="contact-name">@{{ it.other.username }}</div>
+        <div class="contact-sub">
+          {% if it.last %}{{ it.last.content[:50] }}{% if it.last.content|length > 50 %}…{% endif %}
+          {% else %}нет сообщений{% endif %}
+        </div>
+      </div>
+      {% if it.last %}<span class="muted">{{ it.last.created_at|fmt_time }}</span>{% endif %}
+    </a>
+  {% else %}
+    <p class="muted">Чатов пока нет. Найди человека в «Контактах» и напиши.</p>
+  {% endfor %}
+</div>
 {% endblock %}
