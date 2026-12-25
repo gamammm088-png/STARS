@@ -5,16 +5,34 @@
   <form method="post" enctype="multipart/form-data">
     <p><label>Новый @username (необязательно)</label>
        <input name="new_username" placeholder="оставь пустым, чтобы не менять" value=""></p>
+
     <p><label>Отображаемое имя</label>
-       <input name="display_name" value="{{ me.display_name }}"></p>
+       <input name="display_name" value="{{ me.display_name or '' }}"></p>
+
     <p><label>О себе</label>
-       <textarea name="bio" rows="2">{{ me.bio }}</textarea></p>
-    <p><label>Телефон (изменить нельзя)</label>
-       <input value="{{ me.phone }}" readonly style="opacity:.6;cursor:not-allowed;"></p>
+       <textarea name="bio" rows="3">{{ me.bio or '' }}</textarea></p>
+
+    <p><label>Телефон</label>
+       {% if me.is_admin %}
+         <input name="phone" value="{{ me.phone or '' }}" placeholder="+7 (___) ___-__-__">
+       {% else %}
+         <input value="{{ me.phone or '' }}" readonly style="opacity:.6;cursor:not-allowed;">
+       {% endif %}
+    </p>
+    <p class="muted">
+      {% if me.is_admin %}
+        Админ может менять номер в любом формате (например +7 999 123-45-67).
+      {% else %}
+        Номер телефона задаётся один раз и больше не меняется.
+      {% endif %}
+    </p>
+
     <p><label>День рождения</label>
-       <input name="birth_date" value="{{ me.birth_date }}" placeholder="18 дек."></p>
+       <input name="birth_date" value="{{ me.birth_date or '' }}" placeholder="18 дек."></p>
+
     <p><label>Часы работы</label>
-       <input name="work_hours" value="{{ me.work_hours }}" placeholder="08:00 – 04:00"></p>
+       <input name="work_hours" value="{{ me.work_hours or '' }}" placeholder="08:00 – 04:00"></p>
+
     <p><label>Фон профиля</label>
       <select name="bg_theme">
         {% for code in BG_STYLES.keys() %}
@@ -22,13 +40,17 @@
         {% endfor %}
       </select>
     </p>
+
     <p><label>Аватарка: загрузить фото</label>
        <input type="file" name="avatar_file" accept="image/*"></p>
+
     <p><label>Или эмодзи-аватар (если фото нет)</label>
-       <input name="avatar_emoji" maxlength="4" value="{{ me.avatar_emoji }}"></p>
+       <input name="avatar_emoji" maxlength="8" value="{{ me.avatar_emoji or '' }}" placeholder="🇷🇺"></p>
+
     <button class="btn block">Сохранить</button>
   </form>
 </div>
+
 <div class="card">
   <a class="btn ghost block" href="{{ url_for('transactions') }}">История операций</a>
   <a class="btn ghost block" href="{{ url_for('logout') }}" style="margin-top:8px;">Выйти</a>
