@@ -6,11 +6,20 @@
     <a href="{{ url_for('contacts') }}" class="tg-back">←</a>
     <span>⋮</span>
   </div>
-  <div class="tg-avatar">
-    {% if user.avatar_data %}
-      <img src="{{ user.avatar_data }}" alt="avatar">
-    {% else %}
-      {{ user.avatar_emoji or (user.username[0]|upper) }}
+  <div class="tg-avatar-wrap">
+    <div class="tg-avatar">
+      {% if user.avatar_data %}
+        <img src="{{ user.avatar_data }}" alt="avatar">
+      {% else %}
+        {{ user.avatar_emoji or (user.username[0]|upper) }}
+      {% endif %}
+    </div>
+    {% if floating %}
+    <div class="floating-gifts">
+      {% for g in floating %}
+        <span class="floating-gift g{{ loop.index }}" title="{{ g.name }}">{{ g.emoji }}</span>
+      {% endfor %}
+    </div>
     {% endif %}
   </div>
   {% if user.is_admin %}<div class="tg-badge">Creator #{{ user.id }}</div>{% endif %}
@@ -53,7 +62,23 @@
 <div class="tabs">
   <a class="active" href="#posts">Публикации</a>
   <a href="#gifts">Подарки</a>
+  <a href="#channels">Каналы</a>
 </div>
+{% if channels %}
+<div id="channels" class="card">
+  <h3>📢 Каналы</h3>
+  {% for ch in channels %}
+    <a class="contact-item" href="{{ url_for('channel_view', name=ch.name) }}" style="text-decoration:none;color:inherit;">
+      <div class="avatar sm">📢</div>
+      <div style="flex:1">
+        <div class="contact-name">{{ ch.title }}</div>
+        <div class="contact-sub">@{{ ch.name }} · {{ ch.members }} подписчиков</div>
+      </div>
+      <span class="muted">→</span>
+    </a>
+  {% endfor %}
+</div>
+{% endif %}
 {% if me and me.id != user.id %}
 <div class="card" id="giftCatalog">
   <h3>🎁 Подарить</h3>
