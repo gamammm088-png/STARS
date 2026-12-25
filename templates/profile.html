@@ -6,7 +6,13 @@
     <a href="{{ url_for('contacts') }}" class="tg-back">←</a>
     <span>⋮</span>
   </div>
-  <div class="tg-avatar">{{ user.avatar_emoji or (user.username[0]|upper) }}</div>
+  <div class="tg-avatar">
+    {% if user.avatar_data %}
+      <img src="{{ user.avatar_data }}" alt="avatar">
+    {% else %}
+      {{ user.avatar_emoji or (user.username[0]|upper) }}
+    {% endif %}
+  </div>
   {% if user.is_admin %}<div class="tg-badge">Creator #{{ user.id }}</div>{% endif %}
   <h1 class="tg-name">{{ user.display_name or user.username }}</h1>
   <div class="tg-status">🛡️ {{ user.last_seen|last_seen }}</div>
@@ -17,8 +23,8 @@
       <span>🔕</span>Звук</button>
     <button class="tg-action" onclick="showToast('Звонок недоступен в веб-версии')">
       <span>📞</span>Звонок</button>
-    <button class="tg-action" onclick="scrollToGifts()">
-      <span>🎁</span>Подарок</button>
+    <a class="tg-action" href="{{ url_for('shop') }}">
+      <span>🎁</span>Подарок</a>
   </div>
   <div class="tg-card">
     <div><strong>{{ user.display_name or user.username }}</strong></div>
@@ -135,10 +141,6 @@ function openGift(emoji, name, model, pattern, bg, supply, serial, desc) {
   document.getElementById('giftModal').style.display = 'flex';
 }
 function closeGift() { document.getElementById('giftModal').style.display = 'none'; }
-function scrollToGifts() {
-  const el = document.getElementById('giftCatalog') || document.getElementById('gifts');
-  if (el) el.scrollIntoView({behavior:'smooth'});
-}
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
