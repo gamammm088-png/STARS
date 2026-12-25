@@ -3,12 +3,13 @@
 <div class="card">
   <form method="post" action="{{ url_for('create_post') }}">
     <textarea name="content" rows="3" maxlength="1000" placeholder="Что нового, {{ me.username }}?" style="width:100%"></textarea>
-    <button type="submit">Опубликовать</button>
+    <button class="btn" type="submit">Опубликовать</button>
   </form>
 </div>
 {% for p in posts %}
   <div class="card">
     <div class="row">
+      <div class="avatar sm">{{ p.avatar_emoji or (p.username[0]|upper) }}</div>
       <a href="{{ url_for('profile', username=p.username) }}"><strong>@{{ p.username }}</strong></a>
       {% if p.display_name %}<span class="muted">· {{ p.display_name }}</span>{% endif %}
       <span class="muted">{{ p.created_at|fmt_time }}</span>
@@ -16,7 +17,7 @@
     <p>{{ p.content }}</p>
     <div class="row">
       <form method="post" action="{{ url_for('toggle_like', post_id=p.id) }}">
-        <button type="submit">{{ '❤️' if p.liked else '🤍' }} {{ p.likes_count }}</button>
+        <button class="btn ghost small">{{ '❤️' if p.liked else '🤍' }} {{ p.likes_count }}</button>
       </form>
       <a href="{{ url_for('post_detail', post_id=p.id) }}">💬 {{ p.comments_count }}</a>
     </div>
