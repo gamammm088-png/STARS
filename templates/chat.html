@@ -2,7 +2,13 @@
 {% block content %}
 <div class="card row">
   <a href="{{ url_for('chat_list') }}">←</a>
-  <div class="avatar sm">{{ other.avatar_emoji or (other.username[0]|upper) }}</div>
+  <div class="avatar sm">
+    {% if other.avatar_data %}
+      <img src="{{ other.avatar_data }}" alt="">
+    {% else %}
+      {{ other.avatar_emoji or (other.username[0]|upper) }}
+    {% endif %}
+  </div>
   <div style="flex:1">
     <strong>@{{ other.username }}</strong>
     <div class="muted">{{ other.last_seen|last_seen }}</div>
@@ -17,7 +23,25 @@
         <div class="gift-anim" style="background: {{ BG_STYLES.get(m.gift_bg, BG_STYLES['black']) }};">
           <div class="gift-float">{{ m.gift_emoji }}</div>
           <div class="gift-sparkle">✨</div>
-          <div class="gift-sparkle" style="left:12px;right:auto;top:auto;bottom:10px;">💫</div>
         </div>
         <div><strong>{{ m.gift_name }}</strong></div>
-        <div class="muted">{{ m.created
+        <div class="muted">{{ m.created_at|fmt_time }}</div>
+      </div>
+    {% else %}
+      <div class="bubble {{ 'me' if m.sender_id == me.id else 'other' }}">
+        {% if m.username == 'swill' %}{{ m.content|safe }}{% else %}{{ m.content }}{% endif %}
+        <div class="muted" style="font-size:.75rem">{{ m.created_at|fmt_time }}</div>
+      </div>
+    {% endif %}
+  {% else %}
+    <p class="muted">Сообщений нет. Напиши первым.</p>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <form method="post" action="{{ url_for('send_message', chat_id=chat.id) }}" class="row">
+    <input name="content" placeholder="Сообщение..." style="flex:1" required>
+    <button class="btn" type="submit">➤</button>
+  </form>
+</div>
+{% endblock %}
