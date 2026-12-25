@@ -19,7 +19,6 @@
     --border: #2b3a47;
     --msg-me: #2b5278;
     --msg-other: #182533;
-    --green: #4dcd5e;
     --red: #ef5b5b;
     --r-xl: 26px;
     --r-lg: 22px;
@@ -55,25 +54,33 @@
   }
   a { color: var(--accent); text-decoration: none; }
 
-  /* Верхняя панель */
   .top {
     position: sticky; top: 0; z-index: 20;
-    display: flex; align-items: center; gap: 10px;
-    height: 58px; padding: 0 16px;
+    display: flex; align-items: center; gap: 8px;
+    height: 58px; padding: 0 14px;
     margin: 8px 10px 4px;
     background: var(--header);
     border-radius: var(--r-lg);
     box-shadow: 0 4px 16px rgba(0,0,0,.18);
   }
-  .top .title { font-size: 19px; font-weight: 800; flex: 1; letter-spacing: .2px; }
+  .top .title { font-size: 19px; font-weight: 800; flex-shrink: 0; }
+  .top .search {
+    flex: 1; display: flex; align-items: center;
+    background: var(--card2);
+    border-radius: var(--r-pill);
+    padding: 0 12px; height: 38px;
+  }
+  .top .search input {
+    background: transparent; border: none; padding: 0; height: 36px;
+    box-shadow: none; font-size: 14px;
+  }
+  .top .search input:focus { box-shadow: none; }
   .top .btn {
     background: var(--card2); border: none; color: var(--text);
     font-size: 18px; padding: 8px 12px; cursor: pointer;
-    border-radius: var(--r-pill);
+    border-radius: var(--r-pill); flex-shrink: 0;
   }
-  .top .btn:hover { filter: brightness(1.1); }
 
-  /* Карточки */
   .card {
     background: var(--card);
     border-radius: var(--r-xl);
@@ -81,17 +88,11 @@
     margin: 12px 10px;
     box-shadow: 0 6px 18px rgba(0,0,0,.12);
   }
-  .card2 {
-    background: var(--card2);
-    border-radius: var(--r-lg);
-    padding: 14px 16px;
-    margin: 12px 10px;
-  }
+  .card2 { background: var(--card2); border-radius: var(--r-lg); padding: 14px 16px; margin: 12px 10px; }
   .muted { color: var(--muted); font-size: 13px; }
   .row { display: flex; gap: 10px; align-items: center; }
   .row.wrap { flex-wrap: wrap; }
 
-  /* Аватары */
   .avatar {
     width: 50px; height: 50px; border-radius: 50%;
     background: linear-gradient(135deg,#e8597a,#f39b6c);
@@ -102,13 +103,9 @@
   .avatar.lg { width: 96px; height: 96px; font-size: 34px; border-width: 3px; }
   .avatar.sm { width: 38px; height: 38px; font-size: 14px; border-width: 1px; }
 
-  /* Табы */
   .tabs {
-    display: flex; gap: 6px;
-    background: var(--card);
-    border-radius: var(--r-pill);
-    padding: 5px;
-    margin: 12px 10px;
+    display: flex; gap: 6px; background: var(--card);
+    border-radius: var(--r-pill); padding: 5px; margin: 12px 10px;
     box-shadow: 0 6px 18px rgba(0,0,0,.10);
   }
   .tabs a {
@@ -118,7 +115,6 @@
   }
   .tabs a.active { background: var(--card2); color: var(--blue); }
 
-  /* Кнопки */
   .btn {
     display: inline-flex; align-items: center; justify-content: center;
     gap: 6px; padding: 11px 20px; border-radius: var(--r-pill);
@@ -127,22 +123,16 @@
     transition: transform .15s ease, filter .2s ease;
   }
   .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-  .btn:active { transform: translateY(0); }
   .btn.ghost { background: var(--card2); color: var(--text); }
   .btn.danger { background: var(--red); }
-  .btn.block { width: 100%; }
   .btn.small { padding: 7px 14px; font-size: 13px; }
+  .btn.block { width: 100%; }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
 
-  /* Поля ввода */
   input, textarea, select {
-    width: 100%; font: inherit;
-    padding: 13px 16px;
-    border-radius: var(--r-pill);
-    border: 1.5px solid var(--border);
-    background: var(--card2);
-    color: var(--text);
-    transition: border-color .2s ease, box-shadow .2s ease;
+    width: 100%; font: inherit; padding: 13px 16px;
+    border-radius: var(--r-pill); border: 1.5px solid var(--border);
+    background: var(--card2); color: var(--text);
   }
   textarea { border-radius: var(--r-lg); resize: vertical; }
   input:focus, textarea:focus, select:focus {
@@ -151,38 +141,29 @@
   }
   .card form p { margin: 10px 0; }
 
-  /* Нижняя навигация */
   .bottom {
     position: fixed; left: 10px; right: 10px; bottom: 10px;
     max-width: 500px; margin: 0 auto;
-    display: flex; height: 68px;
-    padding: 6px;
+    display: flex; height: 68px; padding: 6px;
     padding-bottom: calc(6px + env(safe-area-inset-bottom));
-    background: var(--header);
-    border-radius: var(--r-xl);
-    box-shadow: 0 -4px 24px rgba(0,0,0,.28);
-    z-index: 30;
+    background: var(--header); border-radius: var(--r-xl);
+    box-shadow: 0 -4px 24px rgba(0,0,0,.28); z-index: 30;
   }
   .bottom a {
     flex: 1; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 3px;
     color: var(--muted); font-size: 11px; font-weight: 700;
     border-radius: var(--r-md);
-    transition: background .2s ease, color .2s ease;
   }
   .bottom a .ico { font-size: 22px; line-height: 1; }
   .bottom a.active { background: var(--card2); color: var(--blue); }
 
-  /* Пузыри чата */
   .bubble {
     padding: 10px 14px; border-radius: var(--r-lg); margin: 7px 0;
     max-width: 82%; word-wrap: break-word; background: var(--msg-other);
     box-shadow: 0 2px 8px rgba(0,0,0,.12);
   }
-  .bubble.me {
-    margin-left: auto; background: var(--msg-me);
-    border-bottom-right-radius: 6px;
-  }
+  .bubble.me { margin-left: auto; background: var(--msg-me); border-bottom-right-radius: 6px; }
   .bubble.other { border-bottom-left-radius: 6px; }
 
   .rarity-common { color: var(--muted); }
@@ -190,38 +171,27 @@
   .rarity-epic { color: #b36bff; }
   .rarity-legendary { color: #ffb545; }
 
-  /* Профиль Telegram-стиль */
   .tg-profile {
-    margin: 10px 10px 0;
-    padding: 16px 16px 22px;
-    border-radius: var(--r-xl);
-    color: #fff;
-    text-align: center;
-    box-shadow: 0 10px 28px rgba(0,0,0,.28);
-    overflow: hidden;
-    position: relative;
+    margin: 10px 10px 0; padding: 16px 16px 22px;
+    border-radius: var(--r-xl); color: #fff; text-align: center;
+    box-shadow: 0 10px 28px rgba(0,0,0,.28); overflow: hidden; position: relative;
   }
   .tg-profile::after {
-    content: "";
-    position: absolute; inset: 0;
+    content: ""; position: absolute; inset: 0;
     background: radial-gradient(circle at 50% 0%, rgba(255,255,255,.22), transparent 60%);
     pointer-events: none;
   }
   .tg-profile-top { display:flex; justify-content:space-between; font-size:22px; opacity:.9; position: relative; z-index: 1; }
   .tg-back { color:#fff; text-decoration:none; }
   .tg-avatar {
-    width: 96px; height: 96px; border-radius: 50%;
-    margin: 8px auto 10px;
-    background: rgba(255,255,255,.18);
-    display:flex; align-items:center; justify-content:center;
-    font-size: 38px; font-weight: 800;
-    border: 3px solid rgba(255,255,255,.4);
-    backdrop-filter: blur(6px);
-    position: relative; z-index: 1;
+    width: 96px; height: 96px; border-radius: 50%; margin: 8px auto 10px;
+    background: rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center;
+    font-size: 38px; font-weight: 800; border: 3px solid rgba(255,255,255,.4);
+    backdrop-filter: blur(6px); position: relative; z-index: 1;
   }
   .tg-badge {
-    display:inline-block; background: rgba(0,0,0,.28);
-    padding: 4px 12px; border-radius: var(--r-pill); font-size: 12px; margin-bottom: 6px;
+    display:inline-block; background: rgba(0,0,0,.28); padding: 4px 12px;
+    border-radius: var(--r-pill); font-size: 12px; margin-bottom: 6px;
     position: relative; z-index: 1;
   }
   .tg-name { margin: 4px 0 2px; font-size: 23px; position: relative; z-index: 1; }
@@ -231,14 +201,11 @@
     flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
     background: rgba(255,255,255,.18); color:#fff; padding:11px 4px;
     border-radius: var(--r-md); text-decoration:none; font-size: 12px;
-    backdrop-filter: blur(6px);
   }
   .tg-action span { font-size: 21px; }
   .tg-card {
-    background: rgba(0,0,0,.3); border-radius: var(--r-lg);
-    padding: 16px; text-align:left; margin-top: 12px;
-    position: relative; z-index: 1;
-    backdrop-filter: blur(6px);
+    background: rgba(0,0,0,.3); border-radius: var(--r-lg); padding: 16px;
+    text-align:left; margin-top: 12px; position: relative; z-index: 1;
   }
   .tg-label { color: rgba(255,255,255,.7); font-size: 12px; margin-top: 12px; }
   .tg-btn {
@@ -249,27 +216,21 @@
   }
   .tg-btn.small { padding: 8px 14px; width:auto; display:inline-block; margin-top: 0; }
 
-  /* Подарки */
   .gift-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap:10px; }
   .gift-card {
     border-radius: var(--r-md); padding: 12px 8px; text-align:center;
-    color:#fff; cursor:pointer; transition: transform .15s;
-    box-shadow: 0 4px 12px rgba(0,0,0,.18);
+    color:#fff; cursor:pointer; box-shadow: 0 4px 12px rgba(0,0,0,.18);
   }
-  .gift-card:hover { transform: translateY(-3px); }
   .gift-emoji { font-size: 32px; line-height: 1; }
   .gift-name { font-size: 12px; margin-top: 6px; font-weight: 700; }
 
-  /* Модалка */
   .modal {
     display:none; position:fixed; inset:0; background:rgba(0,0,0,.65);
     z-index:100; align-items:center; justify-content:center; padding:16px;
-    backdrop-filter: blur(4px);
   }
   .modal-card {
     background: var(--card); border-radius: var(--r-xl); padding: 18px;
     max-width: 420px; width: 100%;
-    box-shadow: 0 20px 60px rgba(0,0,0,.5);
   }
   .gift-preview { border-radius: var(--r-lg); padding: 24px; text-align:center; background: var(--card2); }
   .gift-big { font-size: 68px; animation: bounce 1.4s infinite; }
@@ -279,12 +240,10 @@
   .gift-meta span { display:block; color: var(--muted); font-size: 11px; }
   .gift-meta strong { font-size: 13px; }
 
-  /* Анимация подарка в чате */
   .gift-bubble { max-width: 72%; }
   .gift-anim {
     position:relative; border-radius: var(--r-lg); padding:18px; text-align:center;
     overflow:hidden; margin-bottom:8px;
-    box-shadow: inset 0 0 30px rgba(255,255,255,.12);
   }
   .gift-float { font-size: 42px; animation: floatGift 2.2s ease-in-out infinite; }
   @keyframes floatGift {
@@ -297,12 +256,18 @@
   }
   @keyframes sparkle { from { opacity:.3; transform:scale(.9);} to {opacity:1; transform:scale(1.25);} }
 
+  .contact-item {
+    display:flex; align-items:center; gap:12px;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .contact-item:last-child { border-bottom: none; }
+  .contact-name { font-weight: 700; }
+  .contact-sub { color: var(--muted); font-size: 13px; }
+
   @media (max-width: 640px) {
     .top { gap: 6px; font-size: 14px; }
-    .top a { font-size: 13px; white-space: nowrap; }
-    .card { padding: 14px; }
     input, textarea, button { font-size: 16px; }
-    textarea { width: 100% !important; }
   }
 </style>
 </head>
@@ -310,22 +275,22 @@
 <nav class="top">
   <strong class="title">⭐ STARS</strong>
   {% if me %}
-    <a href="{{ url_for('feed') }}">Лента</a>
-    <a href="{{ url_for('shop') }}">Магазин</a>
-    <a href="{{ url_for('chat_list') }}">Чаты</a>
-    <a href="{{ url_for('chat_with', username='swill') }}">🤖</a>
-    {% if me.is_admin %}<a href="{{ url_for('admin_panel') }}">Админ</a>{% endif %}
-    <span class="muted">{{ me.stars_balance }} ⭐</span>
-    <a href="{{ url_for('logout') }}">Выйти</a>
-  {% else %}
-    <a href="{{ url_for('login') }}">Вход</a>
-    <a href="{{ url_for('register') }}">Регистрация</a>
-  {% endif %}
+  <form class="search" method="get" action="{{ url_for('search') }}">
+    <input type="search" name="q" placeholder="Поиск людей…" value="{{ request.args.get('q','') }}">
+  </form>
+  <a class="btn" href="{{ url_for('settings') }}" title="Настройки">⚙️</a>
   <button class="btn" onclick="toggleTheme()" title="Тема">🌓</button>
+  {% else %}
+  <a href="{{ url_for('login') }}">Вход</a>
+  <a href="{{ url_for('register') }}">Регистрация</a>
+  <button class="btn" onclick="toggleTheme()">🌓</button>
+  {% endif %}
 </nav>
+
 {% with msgs = get_flashed_messages() %}
   {% if msgs %}<div class="card">{% for m in msgs %}<div>{{ m }}</div>{% endfor %}</div>{% endif %}
 {% endwith %}
+
 {% block content %}{% endblock %}
 
 <div class="bottom">
@@ -335,8 +300,11 @@
   <a href="{{ url_for('chat_list') }}" class="{{ 'active' if request.endpoint in ['chat_list','chat_with'] else '' }}">
     <span class="ico">💬</span>Чаты
   </a>
-  <a href="{{ url_for('shop') }}" class="{{ 'active' if request.endpoint == 'shop' else '' }}">
-    <span class="ico">🛍</span>Магазин
+  <a href="{{ url_for('contacts') }}" class="{{ 'active' if request.endpoint in ['contacts','search'] else '' }}">
+    <span class="ico">👥</span>Контакты
+  </a>
+  <a href="{{ url_for('settings') }}" class="{{ 'active' if request.endpoint == 'settings' else '' }}">
+    <span class="ico">⚙️</span>Настройки
   </a>
   <a href="{{ url_for('profile', username=me.username) if me else url_for('login') }}"
      class="{{ 'active' if request.endpoint == 'profile' else '' }}">
