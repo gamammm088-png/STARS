@@ -8,7 +8,7 @@
   </div>
   <p>{{ post.content }}</p>
   <form method="post" action="{{ url_for('toggle_like', post_id=post.id) }}">
-    <button type="submit">{{ '❤️' if post.liked else '🤍' }} {{ post.likes_count }}</button>
+    <button class="btn ghost small">{{ '❤️' if post.liked else '🤍' }} {{ post.likes_count }}</button>
   </form>
 </div>
 
@@ -22,7 +22,7 @@
   {% endfor %}
   <form method="post">
     <textarea name="content" rows="2" maxlength="500" placeholder="Написать комментарий..." style="width:100%"></textarea>
-    <button type="submit">Отправить</button>
+    <button class="btn" style="margin-top:8px;">Отправить</button>
   </form>
 </div>
 {% endblock %}
